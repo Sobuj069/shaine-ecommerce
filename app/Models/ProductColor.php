@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class ProductColor extends Model
+{
+    use HasFactory;
+
+    protected $fillable = ['color'];
+
+    public function productImages()
+    {
+        return $this->hasMany(ProductImage::class, 'color_id');
+    }
+    
+}

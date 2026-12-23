@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class SubCategory extends Model
+{
+    use HasFactory;
+
+    protected $guarded = [];
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function childCategories()
+    {
+        return $this->hasMany(ChildCategory::class, 'sub_category_id')->orderBy('order_num', 'asc')->orderBy('id', 'asc');
+    }
+
+    public function products()
+    {
+        return $this->hasMany(Product::class, 'sub_category_id');
+    }
+
+    public function getImageUrlAttribute()
+    {
+        if (empty($this->image)) {
+            return asset('frontend/images/placeholder.png');
+        }
+        if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://') || str_starts_with($this->image, '//')) {
+            return $this->image;
+        }
+        return asset('uploads/subcategories/' . $this->image);
+    }
+}
