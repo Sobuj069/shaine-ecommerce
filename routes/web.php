@@ -388,6 +388,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
         Route::post('/product/bulk-section', 'bulkSection')->name('product.bulk-section');
         Route::delete('/product/image/{id}', 'deleteProductImage')->name('product.image.delete')->withoutMiddleware('permission');
         Route::post('/product/image/{id}/primary', 'setPrimaryProductImage')->name('product.image.primary')->withoutMiddleware('permission');
+        Route::post('/product/toggle-website/{id}', 'toggleWebsite')->name('product.toggle-website')->withoutMiddleware('permission');
     });
 
     Route::post('store-section/seed-demo', [StoreSectionController::class, 'seedDemoData'])->name('store-section.seed-demo');

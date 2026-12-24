@@ -9,7 +9,7 @@
             <span>FREE SHIPPING ON ORDERS OVER {{ currency_symbol() }} 2,000 • 7-DAY EASY RETURNS • CASH ON DELIVERY</span>
         </div>
         <div style="display: flex; align-items: center; gap: 20px; font-size: 11px; color: #cccccc;">
-            <span style="display: flex; align-items: center; gap: 4px; cursor: pointer; color: #ffffff;" onclick="showToast('🇧🇩 Shipping to: Bangladesh | Currency: {{ currency_symbol() }} / BDT')">🇧🇩 BD / {{ currency_symbol() }}</span>
+            <span style="display: flex; align-items: center; gap: 4px; cursor: pointer; color: #ffffff;" onclick="showToast('🇧🇩 Shipping to: Bangladesh | Currency: {{ currency_symbol() }}')">🇧🇩 BD / {{ currency_symbol() }}</span>
             <span style="display: flex; align-items: center; gap: 4px; cursor: pointer; color: #cccccc;" onclick="showToast('24/7 ' + {!! json_encode(get_setting('com_name') ?: 'FAST IT') !!} + ' Customer Help Center')"><i class="fa-regular fa-circle-question"></i> Help</span>
         </div>
     </div>
@@ -115,7 +115,7 @@
                 </div>
 
                 <!-- Region / Language Selector -->
-                <div style="cursor: pointer; font-size: 22px; color: #ffffff; display: flex; align-items: center;" onclick="showToast('Region: 🇧🇩 Bangladesh | Currency: {{ currency_symbol() }} / BDT | English')" title="Language and Currency">
+                <div style="cursor: pointer; font-size: 22px; color: #ffffff; display: flex; align-items: center;" onclick="showToast('Region: 🇧🇩 Bangladesh | Currency: {{ currency_symbol() }} | English')" title="Language and Currency">
                     <i class="fa-solid fa-globe"></i>
                 </div>
             </div>
@@ -142,6 +142,9 @@
                     ->orderBy('order_num', 'asc')
                     ->orderBy('id', 'asc')
                     ->get();
+
+                $hasJustForYou = $navCategories->contains(fn($c) => \Illuminate\Support\Str::contains(strtolower($c->name), 'just for you') || strtolower($c->slug ?? '') === 'just-for-you');
+                $hasSale = $navCategories->contains(fn($c) => \Illuminate\Support\Str::contains(strtolower($c->name), 'sale') || strtolower($c->slug ?? '') === 'sale');
             @endphp
 
             <!-- Categories Mega Menu Flyout (2-Tier with Circular Subcategory Thumbnails) -->
@@ -150,6 +153,20 @@
                     
                     <!-- Left Column: Primary Categories List -->
                     <div class="mega-cat-sidebar" style="width: 220px; flex-shrink: 0; background: #ffffff; border-right: 1px solid #eeeeee; overflow-y: auto; padding: 6px 0;">
+                        @if(!$hasJustForYou)
+                            <a href="{{ route('frontend.category', 'just-for-you') }}"
+                               style="display: flex; align-items: center; justify-content: space-between; padding: 11px 18px; font-size: 13px; font-weight: 700; color: #333333; text-decoration: none; border-left: 3px solid transparent;">
+                                <span>Just for You</span>
+                                <i class="fa-solid fa-chevron-right" style="font-size: 10px; color: #cccccc;"></i>
+                            </a>
+                        @endif
+                        @if(!$hasSale)
+                            <a href="{{ route('frontend.category', 'sale') }}"
+                               style="display: flex; align-items: center; justify-content: space-between; padding: 11px 18px; font-size: 13px; font-weight: 800; color: #FA2C19; text-decoration: none; border-left: 3px solid transparent;">
+                                <span style="display: flex; align-items: center; gap: 6px;">Sale 🔥 <span style="font-size: 9px; font-weight: 800; background: #FA2C19; color: #fff; padding: 1px 4px; border-radius: 2px;">HOT</span></span>
+                                <i class="fa-solid fa-chevron-right" style="font-size: 10px; color: #FA2C19;"></i>
+                            </a>
+                        @endif
                         @foreach($navCategories as $catIndex => $navCat)
                             @php
                                 $isFirst = ($catIndex === 0);
@@ -224,6 +241,16 @@
             <!-- Horizontal Scrollable Navigation Strip (White Links) -->
             <div style="flex: 1; overflow: hidden; display: flex; align-items: center; position: relative; margin: 0 10px;">
                 <div class="bs-nav__content-inner" id="categoryNavInner" style="display: flex; align-items: center; gap: 20px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; scroll-behavior: smooth;">
+                    @if(!$hasJustForYou)
+                        <a href="{{ route('frontend.category', 'just-for-you') }}" style="font-size: 12px; font-weight: 700; color: #ffffff; text-decoration: none; padding: 4px 0; flex-shrink: 0;">
+                            Just for You
+                        </a>
+                    @endif
+                    @if(!$hasSale)
+                        <a href="{{ route('frontend.category', 'sale') }}" style="font-size: 12px; font-weight: 900; color: #FA2C19; text-decoration: none; padding: 4px 0; flex-shrink: 0;">
+                            Sale 🔥
+                        </a>
+                    @endif
                     @foreach($navCategories as $cat)
                         @php
                             $isHot = ($cat->badge || \Illuminate\Support\Str::contains(strtolower($cat->name), 'sale'));

@@ -29,7 +29,7 @@ class SubCategoryController extends Controller
         $request->validate([
             'category_id' => 'required|exists:categories,id',
             'name' => 'required|string|max:255',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,svg|max:4096',
+            'image' => 'nullable|file|mimes:avif,jpeg,png,jpg,webp,gif,svg|max:4096',
             'order_num' => 'nullable|integer',
         ]);
 
@@ -40,10 +40,7 @@ class SubCategoryController extends Controller
         $subCategory->order_num = $request->order_num ?? 0;
 
         if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $fileName = time() . '_' . rand(1000, 9999) . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/subcategories'), $fileName);
-            $subCategory->image = $fileName;
+            $subCategory->image = store_optimized_image($request->file('image'), public_path('uploads/subcategories'), 'sub', 600, 85);
         }
 
         $subCategory->save();
@@ -65,7 +62,7 @@ class SubCategoryController extends Controller
         $request->validate([
             'category_id' => 'required|exists:categories,id',
             'name' => 'required|string|max:255',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,svg|max:4096',
+            'image' => 'nullable|file|mimes:avif,jpeg,png,jpg,webp,gif,svg|max:4096',
             'order_num' => 'nullable|integer',
         ]);
 
@@ -79,10 +76,7 @@ class SubCategoryController extends Controller
             if (!empty($subCategory->image) && file_exists(public_path('uploads/subcategories/' . $subCategory->image))) {
                 @unlink(public_path('uploads/subcategories/' . $subCategory->image));
             }
-            $file = $request->file('image');
-            $fileName = time() . '_' . rand(1000, 9999) . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/subcategories'), $fileName);
-            $subCategory->image = $fileName;
+            $subCategory->image = store_optimized_image($request->file('image'), public_path('uploads/subcategories'), 'sub', 600, 85);
         }
 
         $subCategory->save();

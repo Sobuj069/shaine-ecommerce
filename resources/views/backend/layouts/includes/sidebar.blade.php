@@ -225,9 +225,16 @@
 
     .sidebar-nav a.active,
     .sidebar-submenu a.active-sub {
-        background: rgba(249, 115, 22, 0.05) !important;
+        background: rgba(249, 115, 22, 0.10) !important;
         color: #f97316 !important;
-        box-shadow: inset 0 0 0 1px rgba(249, 115, 22, 0.4), 0 4px 15px rgba(249, 115, 22, 0.15) !important;
+        box-shadow: inset 0 0 0 1px rgba(249, 115, 22, 0.45), 0 4px 15px rgba(249, 115, 22, 0.15) !important;
+    }
+
+    .has-submenu > a {
+        background: transparent !important;
+    }
+    .has-submenu > a:hover {
+        background: rgba(51, 65, 85, 0.6) !important;
     }
 
     .sidebar-nav a.active svg {
@@ -376,7 +383,7 @@
         @if(!in_array('pos', $hiddenModules))
         <a href="{{ route('invoice.create') }}"
             onclick="if(window.requestFullscreen) { document.documentElement.requestFullscreen(); }"
-            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14.5px] font-medium transition-all duration-200 mb-0.5 {{ $currentRoute === 'invoice.create' ? 'active' : 'text-slate-300 hover:bg-slate-700/60 hover:text-white' }}">
+            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14.5px] font-medium transition-all duration-200 mb-0.5 {{ ($currentRoute === 'invoice.create' && request()->get('type') !== 'online') ? 'active' : 'text-slate-300 hover:bg-slate-700/60 hover:text-white' }}">
             <span class="flex-shrink-0 w-[22px] h-[22px]">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -388,7 +395,7 @@
 
         {{-- Online Sale --}}
         <a href="{{ route('invoice.create') }}?type=online"
-            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14.5px] font-medium transition-all duration-200 mb-0.5 {{ request()->get('type') === 'online' ? 'active' : 'text-slate-300 hover:bg-slate-700/60 hover:text-white' }}">
+            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14.5px] font-medium transition-all duration-200 mb-0.5 {{ ($currentRoute === 'invoice.create' && request()->get('type') === 'online') ? 'active' : 'text-slate-300 hover:bg-slate-700/60 hover:text-white' }}">
             <span class="flex-shrink-0 w-[22px] h-[22px]">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />

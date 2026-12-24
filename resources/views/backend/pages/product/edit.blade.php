@@ -280,8 +280,8 @@
                                 </div>
                             </div>
                             {{-- status --}}
-                            <div class="col-md-4 mt-2">
-                                <label for="status" class="form-label fw-bold">Status *</label>
+                            <div class="col-md-3 mt-2">
+                                <label for="status" class="form-label fw-bold">{{ __('Status *') }}</label>
                                 <select class="select2" name="status">
                                     <option value="1" {{ $data->status == 1 ? 'selected' : '' }}>Active</option>
                                     <option value="0" {{ $data->status == 0 ? 'selected' : '' }}>Deactive</option>
@@ -289,8 +289,19 @@
                                 <div class="errors">{{ $errors->has('status') ? $errors->first('status') : '' }}</div>
                             </div>
 
-                            <div class="col-md-4 mt-2">
-                                <label for="section" class="form-label fw-bold">Store Section</label>
+                            <div class="col-md-3 mt-2">
+                                <label for="show_on_website" class="form-label fw-bold">{{ __('Show on Website') }}</label>
+                                <div class="d-flex align-items-center mt-1" style="height: 38px; padding: 0 12px; border: 1px solid #ced4da; border-radius: 4px; background: #fff;">
+                                    <input type="hidden" name="show_on_website" value="0">
+                                    <div class="custom-control custom-switch">
+                                        <input type="checkbox" class="custom-control-input" id="show_on_website" name="show_on_website" value="1" {{ ($data->show_on_website ?? 1) ? 'checked' : '' }}>
+                                        <label class="custom-control-label fw-bold text-success" for="show_on_website">{{ __('Visible on Storefront') }}</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3 mt-2">
+                                <label for="section" class="form-label fw-bold">{{ __('Store Section') }}</label>
                                 <select class="form-control select2" name="section">
                                     <option value="" {{ empty($data->section) ? 'selected' : '' }}>None / Regular Product</option>
                                     <option value="super_deals" {{ $data->section == 'super_deals' ? 'selected' : '' }}>🔥 Super Deals (Home Left)</option>
@@ -299,8 +310,8 @@
                                 </select>
                             </div>
 
-                            <div class="col-md-4 mt-2">
-                                <label for="badge" class="form-label fw-bold">Badge / Tag</label>
+                            <div class="col-md-3 mt-2">
+                                <label for="badge" class="form-label fw-bold">{{ __('Badge / Tag') }}</label>
                                 <input type="text" class="form-control" name="badge" value="{{ $data->badge }}" placeholder="e.g. Flash Sale, #SummerOutfit">
                             </div>
 
@@ -348,6 +359,13 @@
                                  <textarea class="form-control summernote" id="description" name="description" rows="4">{!! $data->description !!}</textarea>
                              </div>
 
+                             {{-- Specifications --}}
+                             <div class="mt-2 col-md-12">
+                                 <label for="specifications" class="form-label fw-bold">{{ __('Specifications') }}</label>
+                                 <textarea class="form-control summernote" id="specifications" name="specifications" rows="4">{!! $data->specifications !!}</textarea>
+                                 <small class="text-muted">{{ __('Tip: You can add bullet points or a table (e.g. Fabric: Cotton, Origin: Bangladesh). Displayed on the product page.') }}</small>
+                             </div>
+
                             {{-- Product Images: Main + Multiple Gallery + Color-Wise --}}
                             @php
                                 $existingGeneralImages = $data->productImages->whereNull('color_id');
@@ -358,12 +376,12 @@
                                     <h6 class="fw-bold text-dark mb-1">
                                         <i class="feather icon-image mr-1 text-primary"></i> {{ __('Product Images (Main, Gallery & Color-Wise)') }}
                                     </h6>
-                                    <small class="text-muted d-block mb-3">{{ __('Recommended size: 1000 × 1000 px (1:1 Square), JPG/PNG/WebP, max 300 KB for fast loading.') }}</small>
+                                    <small class="text-muted d-block mb-3">{{ __('Recommended size: 1080 × 1080 px (1:1 Square). Supports AVIF, WebP, JPG, PNG (auto-converted to WebP for fast loading).') }}</small>
                                     <div class="row">
                                         <div class="col-md-5 mb-3">
                                             <label for="imageInput" class="form-label fw-bold">{{ __('Main Thumbnail Image') }}</label>
                                             <input id="imageInput" class="form-control image-uploadify" type="file" name="images"
-                                                accept="image/*" onchange="readURL(this);">
+                                                accept="image/avif,image/webp,image/*" onchange="readURL(this);">
                                             <input type="hidden" name="old_image" id="oldImageInput" value="{{ $data->images }}">
                                             <div class="mt-2" style="position: relative; display: inline-block;">
                                                 <img id="image"
@@ -380,7 +398,7 @@
                                                 <span id="galleryCountBadge" class="badge badge-primary ml-1" style="display:none; font-size:11px;">0</span>
                                             </label>
                                             <input id="galleryImagesInput" class="form-control" type="file" name="gallery_images[]"
-                                                accept="image/*" multiple>
+                                                accept="image/avif,image/webp,image/*" multiple>
                                             <small class="text-muted d-block mt-1">{{ __('Select multiple photos to append to the product gallery. Click × to remove any photo.') }}</small>
                                             <div id="galleryPreviewContainer" class="d-flex flex-wrap mt-2" style="gap: 10px;"></div>
 
@@ -444,7 +462,7 @@
                                                                     </div>
                                                                 @endforeach
                                                             </div>
-                                                            <input type="file" name="color_images[{{ $cId }}][]" class="form-control form-control-sm color-img-input" data-color-id="{{ $cId }}" accept="image/*" multiple>
+                                                            <input type="file" name="color_images[{{ $cId }}][]" class="form-control form-control-sm color-img-input" data-color-id="{{ $cId }}" accept="image/avif,image/webp,image/*" multiple>
                                                             <div class="color-img-preview d-flex flex-wrap mt-2" data-color-id="{{ $cId }}" style="gap: 6px;"></div>
                                                         </div>
                                                     </div>
@@ -799,8 +817,8 @@
     <script>
         $(document).ready(function() {
             if ($.fn.summernote) {
-                $('#description').summernote({
-                    placeholder: '{{ __("Enter Description...") }}',
+                $('#description, #specifications').summernote({
+                    placeholder: '{{ __("Enter details...") }}',
                     tabsize: 2,
                     height: 150,
                     toolbar: [
@@ -1011,7 +1029,7 @@
                                         '<span style="width:14px;height:14px;border-radius:50%;border:1px solid #999;display:inline-block;background:' + safeName.toLowerCase() + ';"></span>' +
                                         '<strong style="font-size:13px;">' + safeName + '</strong>' +
                                     '</div>' +
-                                    '<input type="file" name="color_images[' + c.id + '][]" class="form-control form-control-sm color-img-input" data-color-id="' + c.id + '" accept="image/*" multiple>' +
+                                    '<input type="file" name="color_images[' + c.id + '][]" class="form-control form-control-sm color-img-input" data-color-id="' + c.id + '" accept="image/avif,image/webp,image/*" multiple>' +
                                     '<div class="color-img-preview d-flex flex-wrap mt-2" data-color-id="' + c.id + '" style="gap:8px;"></div>' +
                                 '</div>' +
                             '</div>';

@@ -124,7 +124,7 @@
                                             <img src="{{ $data->image_url }}" alt="Preview" style="width: 55px; height: 55px; border-radius: 50%; object-fit: cover; border: 1px solid #ddd;">
                                         </div>
                                     @endif
-                                    <input type="file" class="form-control-file border p-1 rounded" name="image" accept="image/*">
+                                    <input type="file" class="form-control-file border p-1 rounded" name="image" accept="image/avif,image/webp,image/*">
                                     <small class="text-muted">{{ __('Recommended square image (will be shown in circle, e.g. 240x240 px)') }}</small>
                                 </div>
                             </x-edit-modal>
@@ -169,7 +169,7 @@
             </div>
             <div class="mb-3 col-md-12 text-left">
                 <label class="form-label font-weight-bold">{{ __('Subcategory Circular Image') }}</label>
-                <input type="file" class="form-control-file border p-1 rounded" name="image" accept="image/*">
+                <input type="file" class="form-control-file border p-1 rounded" name="image" accept="image/avif,image/webp,image/*">
                 <small class="text-muted">{{ __('Recommended square image (will be shown in circle, e.g. 240x240 px)') }}</small>
             </div>
         </x-add-modal>

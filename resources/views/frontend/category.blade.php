@@ -46,7 +46,15 @@
                             ->with(['subCategories.childCategories'])
                             ->orderBy('order_num', 'asc')
                             ->get();
+                        $sidebarHasJust = $sidebarCategories->contains(fn($c) => \Illuminate\Support\Str::contains(strtolower($c->name), 'just for you') || strtolower($c->slug ?? '') === 'just-for-you');
+                        $sidebarHasSale = $sidebarCategories->contains(fn($c) => \Illuminate\Support\Str::contains(strtolower($c->name), 'sale') || strtolower($c->slug ?? '') === 'sale');
                     @endphp
+                    @if(!$sidebarHasJust)
+                        <li><a href="{{ route('frontend.category', 'just-for-you') }}" style="font-weight: {{ $slug === 'just-for-you' ? '800' : '600' }}; color: {{ $slug === 'just-for-you' ? 'var(--shein-red)' : '#222' }};">Just for You</a></li>
+                    @endif
+                    @if(!$sidebarHasSale)
+                        <li><a href="{{ route('frontend.category', 'sale') }}" style="font-weight: 800; color: #FA2C19;">Sale 🔥</a></li>
+                    @endif
                     @foreach($sidebarCategories as $sCat)
                         @php
                             $isActiveCat = ($slug == $sCat->slug || $slug == $sCat->id || (isset($dbCategory) && $dbCategory && $dbCategory->id == $sCat->id));

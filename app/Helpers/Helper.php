@@ -3189,14 +3189,97 @@ if (!function_exists('loyalty_min_redeem_points')) {
 
 if (!function_exists('currency_symbol')) {
     /**
-     * Get store currency from Business Settings (defaults to Tk)
+     * Get store currency from Business Settings (defaults to TK)
      *
      * @return string
      */
     function currency_symbol()
     {
         $val = function_exists('get_setting') ? trim((string) get_setting('com_currency')) : '';
-        return $val !== '' ? $val : 'Tk';
+        if ($val === '' || strtoupper($val) === 'BDT') {
+            return 'TK';
+        }
+        return $val;
+    }
+}
+
+if (!function_exists('store_optimized_image')) {
+    /**
+     * Store uploaded image as WebP (or preserve AVIF/WebP directly) capped at $maxSize x $maxSize.
+     * Ensures uploaded product/category/banner images serve fast modern WebP/AVIF files.
+     *
+     * @param \Illuminate\Http\UploadedFile $file
+     * @param string $destDir Absolute directory path
+     * @param string $prefix Optional filename prefix
+     * @param int $maxSize Max width/height in pixels (default 1080)
+     * @param int $quality WebP quality (0-100)
+     * @return string Saved filename
+     */
+    function store_optimized_image($file, string $destDir, string $prefix = '', int $maxSize = 1080, int $quality = 85): string
+    {
+        if (!is_dir($destDir)) {
+            mkdir($destDir, 0755, true);
+        }
+
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+        $baseToken = time() . '_' . ($prefix ? $prefix . '_' : '') . rand(1000, 9999);
+
+        // Keep already-modern formats (AVIF, WebP, SVG) as-is
+        if (in_array($ext, ['avif', 'webp', 'svg'], true)) {
+            $fileName = $baseToken . '.' . $ext;
+            $file->move($destDir, $fileName);
+            return $fileName;
+        }
+
+        // Convert JPEG / PNG / GIF to WebP when GD supports it
+        if (function_exists('imagewebp') && in_array($ext, ['jpg', 'jpeg', 'png', 'gif'], true)) {
+            $srcPath = $file->getRealPath();
+            $srcImg = null;
+            if ($srcPath && is_readable($srcPath)) {
+                if ($ext === 'png' && function_exists('imagecreatefrompng')) {
+                    $srcImg = @imagecreatefrompng($srcPath);
+                } elseif (in_array($ext, ['jpg', 'jpeg'], true) && function_exists('imagecreatefromjpeg')) {
+                    $srcImg = @imagecreatefromjpeg($srcPath);
+                } elseif ($ext === 'gif' && function_exists('imagecreatefromgif')) {
+                    $srcImg = @imagecreatefromgif($srcPath);
+                }
+            }
+
+            if ($srcImg) {
+                $origW = imagesx($srcImg);
+                $origH = imagesy($srcImg);
+                $targetW = $origW;
+                $targetH = $origH;
+
+                if ($origW > $maxSize || $origH > $maxSize) {
+                    $ratio = min($maxSize / $origW, $maxSize / $origH);
+                    $targetW = max(1, (int) round($origW * $ratio));
+                    $targetH = max(1, (int) round($origH * $ratio));
+                }
+
+                $dstImg = imagecreatetruecolor($targetW, $targetH);
+                imagealphablending($dstImg, false);
+                imagesavealpha($dstImg, true);
+                $transparent = imagecolorallocatealpha($dstImg, 255, 255, 255, 127);
+                imagefilledrectangle($dstImg, 0, 0, $targetW, $targetH, $transparent);
+                imagecopyresampled($dstImg, $srcImg, 0, 0, 0, 0, $targetW, $targetH, $origW, $origH);
+
+                $fileName = $baseToken . '.webp';
+                $saved = @imagewebp($dstImg, rtrim($destDir, '/\\') . DIRECTORY_SEPARATOR . $fileName, $quality);
+                imagedestroy($srcImg);
+                imagedestroy($dstImg);
+
+                if ($saved) {
+                    return $fileName;
+                }
+            }
+        }
+
+        // Fallback: store original file safely
+        $safeBase = preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
+        $fileName = $baseToken . '_' . $safeBase;
+        $file->move($destDir, $fileName);
+        return $fileName;
     }
 }
 

@@ -187,4 +187,9 @@ class Product extends Model
     {
         return $query->where('status', 1);
     }
+
+    public function scopeWebsiteVisible($query)
+    {
+        return $query->where('status', 1)->where('show_on_website', 1);
+    }
 }

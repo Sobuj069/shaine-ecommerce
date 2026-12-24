@@ -41,12 +41,17 @@
                     @endforeach
                 </div>
 
-                <!-- Main Display Image (1:1 square friendly, no cropping) -->
-                <div style="position: relative; background: #ffffff; border: 1px solid #f0f0f0; border-radius: 6px; overflow: hidden; aspect-ratio: 1 / 1; max-height: 600px; width: 100%; display: flex; align-items: center; justify-content: center;">
-                    <img id="detailMainImg" src="{{ $galleryImages[0] }}" alt="{{ $product['name'] }}" style="width: 100%; height: 100%; object-fit: contain; transition: transform 0.3s ease;">
+                <!-- Main Display Image (1080×1080 square + Hover Zoom + Click Lightbox) -->
+                <div id="detailImgZoomBox"
+                     style="position: relative; background: #ffffff; border: 1px solid #f0f0f0; border-radius: 6px; overflow: hidden; aspect-ratio: 1 / 1; max-height: 600px; width: 100%; display: flex; align-items: center; justify-content: center; cursor: zoom-in;"
+                     onclick="openImageLightbox()">
+                    <img id="detailMainImg" src="{{ $galleryImages[0] }}" alt="{{ $product['name'] }}" style="width: 100%; height: 100%; object-fit: contain; transition: transform 0.15s ease-out; transform-origin: center center; will-change: transform;">
                     @if(isset($product['discount']) && $product['discount'] > 0)
-                        <span class="discount-badge" style="font-size: 13px; padding: 4px 10px; top: 12px; left: 12px;">-{{ $product['discount'] }}%</span>
+                        <span class="discount-badge" style="font-size: 13px; padding: 4px 10px; top: 12px; left: 12px; z-index: 2;">-{{ $product['discount'] }}%</span>
                     @endif
+                    <span style="position: absolute; bottom: 12px; right: 12px; background: rgba(0,0,0,0.62); color: #fff; font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 16px; display: inline-flex; align-items: center; gap: 5px; pointer-events: none; z-index: 2;">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i> Hover / Click to Zoom
+                    </span>
                 </div>
             </div>
         </div>
@@ -144,41 +149,66 @@
             </div>
 
             <!-- Quantity & Actions -->
-            <div style="display: flex; gap: 14px; align-items: center; margin-bottom: 24px;">
-                <div class="cart-qty-ctrl" style="height: 48px;">
-                    <button class="qty-btn" style="width: 36px; font-size: 16px;" onclick="adjustDetailQty(-1)">-</button>
-                    <span class="qty-val" id="detailQtyVal" style="width: 44px; font-size: 14px;">1</span>
-                    <button class="qty-btn" style="width: 36px; font-size: 16px;" onclick="adjustDetailQty(1)">+</button>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 24px;">
+                <div class="cart-qty-ctrl" style="height: 48px; flex-shrink: 0;">
+                    <button type="button" class="qty-btn" style="width: 34px; font-size: 16px;" onclick="adjustDetailQty(-1)">-</button>
+                    <span class="qty-val" id="detailQtyVal" style="width: 38px; font-size: 14px;">1</span>
+                    <button type="button" class="qty-btn" style="width: 34px; font-size: 16px;" onclick="adjustDetailQty(1)">+</button>
                 </div>
 
-                <button type="button" class="shein-btn-primary" style="flex: 2; height: 48px; font-size: 13px; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="addDetailToBag()">
+                <button type="button" class="shein-btn-primary" style="flex: 1; min-width: 140px; height: 48px; font-size: 13px; letter-spacing: 0.8px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px;" onclick="addDetailToBag()">
                     <i class="fa-solid fa-bag-shopping"></i> ADD TO BAG
                 </button>
 
-                <button type="button" class="wishlist-btn" style="position: static; width: 48px; height: 48px; font-size: 18px; border: 1px solid #ccc; border-radius: 2px;" data-id="{{ $product['id'] }}" onclick="toggleWishlist({{ json_encode($product) }})">
+                <button type="button" class="shein-btn-primary" style="flex: 1; min-width: 140px; height: 48px; font-size: 13px; font-weight: 800; letter-spacing: 0.8px; background: #FA2C19; border: 1px solid #FA2C19; color: #ffffff; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; transition: background 0.2s;" onmouseover="this.style.background='#d92313'" onmouseout="this.style.background='#FA2C19'" onclick="buyNowDetail()">
+                    <i class="fa-solid fa-bolt"></i> BUY NOW
+                </button>
+
+                <button type="button" class="wishlist-btn" style="position: static; width: 48px; height: 48px; flex-shrink: 0; font-size: 18px; border: 1px solid #ccc; border-radius: 2px;" data-id="{{ $product['id'] }}" onclick="toggleWishlist({{ json_encode($product) }})">
                     <i class="fa-regular fa-heart"></i>
                 </button>
             </div>
 
-            <!-- Guarantee Perks Box -->
-            <div style="background: #fafafa; border: 1px solid #eee; padding: 16px; border-radius: 4px; font-size: 12px; line-height: 1.8; color: #444; margin-bottom: 24px;">
+            <!-- Guarantee Perks Box (Always Default) -->
+            <div style="background: #fafafa; border: 1px solid #eee; padding: 16px; border-radius: 4px; font-size: 12px; line-height: 1.85; color: #444; margin-bottom: 24px;">
                 <div>🚚 <strong>Free Shipping:</strong> On orders {{ currency_symbol() }} 2,000+ (Inside Dhaka 1-2 days, Outside 2-4 days)</div>
                 <div>🔄 <strong>Easy 7-Day Return:</strong> Hassle-free return if product is damaged or unsuitable</div>
                 <div>💵 <strong>Cash on Delivery:</strong> Doorstep cash payment available across Bangladesh</div>
-                <div>🛡️ <strong>100% Genuine Quality:</strong> Official {{ get_setting('com_name') ?: 'FAST IT' }} standard inspection verified</div>
+                <div>🛡️ <strong>100% Genuine Quality:</strong> Official {{ get_setting('com_name') ?: 'Faizansbd.com' }} standard inspection verified</div>
             </div>
 
-            <!-- Specifications Table -->
+            <!-- Quick Specifications Summary -->
+            @if(!empty($product['specifications']))
             <div style="border-top: 1px solid #eee; padding-top: 16px;">
                 <h4 style="font-size: 12px; font-weight: 800; text-transform: uppercase; margin-bottom: 10px;">SPECIFICATIONS</h4>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11px; color: #666;">
-                    <div>Style: <strong style="color: #222;">Casual / Commute</strong></div>
-                    <div>Pattern: <strong style="color: #222;">Polka Dot / Floral</strong></div>
-                    <div>Length: <strong style="color: #222;">Regular</strong></div>
-                    <div>Fit Type: <strong style="color: #222;">Regular Fit</strong></div>
-                    <div>Fabric: <strong style="color: #222;">Non-Stretch Chiffon</strong></div>
-                    <div>Composition: <strong style="color: #222;">100% Polyester</strong></div>
+                <div style="font-size: 12px; color: #444; line-height: 1.7;" class="product-rich-content">
+                    {!! $product['specifications'] !!}
                 </div>
+            </div>
+            @endif
+        </div>
+    </div>
+
+    <!-- Product Description & Specifications Full Section -->
+    <div style="margin-top: 24px; border: 1px solid #eee; border-radius: 6px; overflow: hidden; background: #fff;">
+        <div style="display: flex; border-bottom: 2px solid #222; background: #fafafa;">
+            <button type="button" class="detail-info-tab active" onclick="switchInfoTab('desc', this)" style="padding: 14px 26px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; border: none; background: #222; color: #fff; cursor: pointer;">
+                <i class="fa-regular fa-file-lines" style="margin-right: 6px;"></i> Description
+            </button>
+            <button type="button" class="detail-info-tab" onclick="switchInfoTab('specs', this)" style="padding: 14px 26px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; border: none; background: transparent; color: #444; cursor: pointer;">
+                <i class="fa-solid fa-list-check" style="margin-right: 6px;"></i> Specifications
+            </button>
+        </div>
+        <div style="padding: 24px; font-size: 13.5px; color: #333; line-height: 1.8;">
+            <div id="infoPaneDesc" class="product-rich-content">
+                {!! $product['description'] ?: '<p style="color:#888;">No description provided for this product yet.</p>' !!}
+            </div>
+            <div id="infoPaneSpecs" class="product-rich-content" style="display: none;">
+                @if(!empty($product['specifications']))
+                    {!! $product['specifications'] !!}
+                @else
+                    <p style="color: #888; margin: 0;">No specifications added for this product yet.</p>
+                @endif
             </div>
         </div>
     </div>
@@ -254,6 +284,23 @@
             @endforeach
         </div>
     </div>
+</div>
+
+<!-- Fullscreen Image Zoom Lightbox Modal -->
+<div id="imgLightboxModal" style="position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 3500; display: none; align-items: center; justify-content: center; flex-direction: column; padding: 20px;" onclick="if(event.target === this) closeImageLightbox()">
+    <button type="button" onclick="closeImageLightbox()" title="Close" style="position: absolute; top: 18px; right: 24px; width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,0.18); color: #fff; font-size: 22px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+        <i class="fa-solid fa-xmark"></i>
+    </button>
+    <div style="position: relative; max-width: 90vw; max-height: 82vh; display: flex; align-items: center; justify-content: center;">
+        <button type="button" onclick="stepLightbox(-1)" style="position: absolute; left: -56px; width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,0.18); color: #fff; font-size: 18px; cursor: pointer;">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <img id="lightboxMainImg" src="" alt="Zoom View" style="max-width: 1080px; max-height: 80vh; width: auto; height: auto; object-fit: contain; background: #fff; border-radius: 6px; transition: transform 0.25s ease; cursor: zoom-in;" onclick="toggleLightboxZoom(this)">
+        <button type="button" onclick="stepLightbox(1)" style="position: absolute; right: -56px; width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,0.18); color: #fff; font-size: 18px; cursor: pointer;">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+    </div>
+    <div style="margin-top: 12px; color: #ddd; font-size: 12px;">Click image to zoom in/out • Press Esc to close</div>
 </div>
 
 <!-- Size Guide Modal -->
@@ -350,6 +397,29 @@
         }
     }
 
+    function buyNowDetail() {
+        const item = @json($product);
+        const colorName = selectedColor || 'Standard';
+        const img = selectedColorImage || item.image_primary || item.image || item.img;
+        const matchIndex = sheinCart.findIndex(c => c.id === item.id && c.size === selectedSize && (c.color || 'Standard') === colorName);
+        if (matchIndex > -1) {
+            sheinCart[matchIndex].qty += detailQty;
+            sheinCart[matchIndex].image = img;
+        } else {
+            sheinCart.push({
+                id: item.id,
+                name: item.name,
+                price: parseFloat(item.price),
+                image: img,
+                size: selectedSize,
+                color: colorName,
+                qty: detailQty
+            });
+        }
+        saveSheinCart();
+        window.location.href = "{{ route('frontend.checkout') }}";
+    }
+
     function selectColorVariant(el) {
         document.querySelectorAll('.color-dot').forEach(d => d.style.border = '2px solid #ddd');
         el.style.border = '2px solid #000';
@@ -401,5 +471,93 @@
     function scrollToReviews() {
         document.getElementById('reviewsSection').scrollIntoView({ behavior: 'smooth' });
     }
+
+    // Cursor-tracking Hover Zoom on Main Product Image
+    (function() {
+        const box = document.getElementById('detailImgZoomBox');
+        const img = document.getElementById('detailMainImg');
+        if (!box || !img) return;
+        box.addEventListener('mousemove', function(e) {
+            const rect = box.getBoundingClientRect();
+            const x = ((e.clientX - rect.left) / rect.width) * 100;
+            const y = ((e.clientY - rect.top) / rect.height) * 100;
+            img.style.transformOrigin = x + '% ' + y + '%';
+            img.style.transform = 'scale(2.1)';
+        });
+        box.addEventListener('mouseleave', function() {
+            img.style.transformOrigin = 'center center';
+            img.style.transform = 'scale(1)';
+        });
+    })();
+
+    // Lightbox Fullscreen Image Zoom Modal
+    let lightboxImages = @json($galleryImages);
+    let lightboxIdx = 0;
+
+    function openImageLightbox() {
+        const currentSrc = document.getElementById('detailMainImg')?.src;
+        const thumbs = Array.from(document.querySelectorAll('#productThumbList .p-thumb')).map(t => t.src);
+        lightboxImages = thumbs.length ? thumbs : allGalleryImages;
+        lightboxIdx = Math.max(0, lightboxImages.indexOf(currentSrc));
+        const modal = document.getElementById('imgLightboxModal');
+        const lbImg = document.getElementById('lightboxMainImg');
+        lbImg.src = lightboxImages[lightboxIdx] || currentSrc;
+        lbImg.style.transform = 'scale(1)';
+        lbImg.style.cursor = 'zoom-in';
+        lbImg.dataset.zoomed = '0';
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeImageLightbox() {
+        document.getElementById('imgLightboxModal').style.display = 'none';
+        document.body.style.overflow = '';
+    }
+
+    function stepLightbox(dir) {
+        if (!lightboxImages.length) return;
+        lightboxIdx = (lightboxIdx + dir + lightboxImages.length) % lightboxImages.length;
+        const lbImg = document.getElementById('lightboxMainImg');
+        lbImg.src = lightboxImages[lightboxIdx];
+        lbImg.style.transform = 'scale(1)';
+        lbImg.style.cursor = 'zoom-in';
+        lbImg.dataset.zoomed = '0';
+    }
+
+    function toggleLightboxZoom(img) {
+        const zoomed = img.dataset.zoomed === '1';
+        img.style.transform = zoomed ? 'scale(1)' : 'scale(1.85)';
+        img.style.cursor = zoomed ? 'zoom-in' : 'zoom-out';
+        img.dataset.zoomed = zoomed ? '0' : '1';
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeImageLightbox();
+        const modal = document.getElementById('imgLightboxModal');
+        if (modal && modal.style.display === 'flex') {
+            if (e.key === 'ArrowRight') stepLightbox(1);
+            if (e.key === 'ArrowLeft') stepLightbox(-1);
+        }
+    });
+
+    // Description & Specifications Tabs
+    function switchInfoTab(tab, btn) {
+        document.querySelectorAll('.detail-info-tab').forEach(b => {
+            b.style.background = 'transparent';
+            b.style.color = '#444';
+            b.classList.remove('active');
+        });
+        btn.style.background = '#222';
+        btn.style.color = '#fff';
+        btn.classList.add('active');
+        document.getElementById('infoPaneDesc').style.display = tab === 'desc' ? 'block' : 'none';
+        document.getElementById('infoPaneSpecs').style.display = tab === 'specs' ? 'block' : 'none';
+    }
 </script>
+<style>
+    .product-rich-content table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    .product-rich-content table th, .product-rich-content table td { border: 1px solid #e5e7eb; padding: 8px 12px; text-align: left; }
+    .product-rich-content table th { background: #f8fafc; font-weight: 700; }
+    .product-rich-content ul, .product-rich-content ol { padding-left: 20px; margin: 8px 0; }
+</style>
 @endpush

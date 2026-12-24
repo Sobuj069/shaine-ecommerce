@@ -40,7 +40,7 @@ class ChildCategoryController extends Controller
             'category_id' => 'required|exists:categories,id',
             'sub_category_id' => 'required|exists:sub_categories,id',
             'name' => 'required|string|max:255',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,svg|max:4096',
+            'image' => 'nullable|file|mimes:avif,jpeg,png,jpg,webp,gif,svg|max:4096',
             'order_num' => 'nullable|integer',
         ]);
 
@@ -65,14 +65,7 @@ class ChildCategoryController extends Controller
         $childCategory->order_num = $request->order_num ?? 0;
 
         if ($request->hasFile('image')) {
-            $dest = public_path('uploads/childcategories');
-            if (!is_dir($dest)) {
-                mkdir($dest, 0755, true);
-            }
-            $file = $request->file('image');
-            $fileName = time() . '_' . rand(1000, 9999) . '.' . $file->getClientOriginalExtension();
-            $file->move($dest, $fileName);
-            $childCategory->image = $fileName;
+            $childCategory->image = store_optimized_image($request->file('image'), public_path('uploads/childcategories'), 'child', 600, 85);
         }
 
         $childCategory->save();
@@ -95,7 +88,7 @@ class ChildCategoryController extends Controller
             'category_id' => 'required|exists:categories,id',
             'sub_category_id' => 'required|exists:sub_categories,id',
             'name' => 'required|string|max:255',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,svg|max:4096',
+            'image' => 'nullable|file|mimes:avif,jpeg,png,jpg,webp,gif,svg|max:4096',
             'order_num' => 'nullable|integer',
         ]);
 
@@ -116,16 +109,10 @@ class ChildCategoryController extends Controller
 
         if ($request->hasFile('image')) {
             $dest = public_path('uploads/childcategories');
-            if (!is_dir($dest)) {
-                mkdir($dest, 0755, true);
-            }
             if (!empty($childCategory->image) && file_exists($dest . '/' . $childCategory->image)) {
                 @unlink($dest . '/' . $childCategory->image);
             }
-            $file = $request->file('image');
-            $fileName = time() . '_' . rand(1000, 9999) . '.' . $file->getClientOriginalExtension();
-            $file->move($dest, $fileName);
-            $childCategory->image = $fileName;
+            $childCategory->image = store_optimized_image($request->file('image'), $dest, 'child', 600, 85);
         }
 
         $childCategory->save();

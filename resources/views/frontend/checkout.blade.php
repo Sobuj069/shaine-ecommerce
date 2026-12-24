@@ -287,7 +287,7 @@
 
                 <!-- Grand Total -->
                 <div style="border-top: 2px solid #222; padding-top: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: baseline;">
-                    <span style="font-size: 16px; font-weight: 900; text-transform: uppercase;">Total (BDT)</span>
+                    <span style="font-size: 16px; font-weight: 900; text-transform: uppercase;">Total ({{ currency_symbol() }})</span>
                     <div style="text-align: right;">
                         <div style="font-size: 26px; font-weight: 900; color: #FA2C19;" id="coTotalText">{{ currency_symbol() }} 0.00</div>
                         <div style="font-size: 10px; color: #888;">VAT & Delivery Summary</div>

@@ -183,6 +183,9 @@ class ProductController extends Controller
                 'purchase_price' => 'required',
                 'selling_price' => 'required',
                 'status' => 'required',
+                'images' => 'nullable|file|mimes:avif,webp,jpeg,jpg,png,gif,svg|max:8192',
+                'gallery_images.*' => 'nullable|file|mimes:avif,webp,jpeg,jpg,png,gif,svg|max:8192',
+                'color_images.*.*' => 'nullable|file|mimes:avif,webp,jpeg,jpg,png,gif,svg|max:8192',
             ],
             [
                 'barcode.unique' => 'The product barcode has already been taken !',
@@ -221,9 +224,11 @@ class ProductController extends Controller
         $product->discount = $discount;
         $product->selling_price = $request->selling_price !== null ? (float) $request->selling_price : ($dis_selling_price - $discount);
         $product->status = $request->status;
+        $product->show_on_website = $request->has('show_on_website') ? ($request->show_on_website ? 1 : 0) : 0;
         $product->section = $request->section;
         $product->badge = $request->badge;
         $product->description = $request->description;
+        $product->specifications = $request->specifications;
         $product->imei = $request->imei;
 
         // Warranty configuration
@@ -268,9 +273,7 @@ class ProductController extends Controller
             mkdir($uploadDir, 0755, true);
         }
         if ($image) {
-            $imgName = time() . '_' . rand(1000, 9999) . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $image->getClientOriginalName());
-            $image->move($uploadDir, $imgName);
-            $product->images = $imgName;
+            $product->images = store_optimized_image($image, $uploadDir, 'main', 1080, 85);
         }
 
         $this->saveProductImages($request, $product);
@@ -415,6 +418,9 @@ class ProductController extends Controller
             'purchase_price' => 'required',
             'selling_price' => 'required',
             'status' => 'required',
+            'images' => 'nullable|file|mimes:avif,webp,jpeg,jpg,png,gif,svg|max:8192',
+            'gallery_images.*' => 'nullable|file|mimes:avif,webp,jpeg,jpg,png,gif,svg|max:8192',
+            'color_images.*.*' => 'nullable|file|mimes:avif,webp,jpeg,jpg,png,gif,svg|max:8192',
         ], [
             'barcode.unique' => 'The product barcode has already been taken !',
         ]);
@@ -510,9 +516,11 @@ class ProductController extends Controller
         $product->dis_selling_price = $dis_selling_price;
         $product->selling_price = $request->selling_price !== null ? (float) $request->selling_price : ($dis_selling_price - $discount);
         $product->status = $request->status;
+        $product->show_on_website = $request->has('show_on_website') ? ($request->show_on_website ? 1 : 0) : 0;
         $product->section = $request->section;
         $product->badge = $request->badge;
         $product->description = $request->description;
+        $product->specifications = $request->specifications;
         $product->imei = $request->imei;
 
         // Warranty configuration
@@ -678,8 +686,7 @@ class ProductController extends Controller
             mkdir($uploadDir, 0755, true);
         }
         if ($image) {
-            $imgName = time() . '_' . rand(1000, 9999) . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $image->getClientOriginalName());
-            $image->move($uploadDir, $imgName);
+            $imgName = store_optimized_image($image, $uploadDir, 'main', 1080, 85);
             if (!empty($product->images) && file_exists($uploadDir . '/' . $product->images)) {
                 @unlink($uploadDir . '/' . $product->images);
             }
@@ -877,8 +884,7 @@ class ProductController extends Controller
                 if (!$file || !$file->isValid()) {
                     continue;
                 }
-                $imgName = time() . '_' . rand(1000, 9999) . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-                $file->move($uploadDir, $imgName);
+                $imgName = store_optimized_image($file, $uploadDir, 'gal', 1080, 85);
 
                 $isPrimary = false;
                 if (!$hasPrimary) {
@@ -909,8 +915,7 @@ class ProductController extends Controller
                     if (!$file || !$file->isValid()) {
                         continue;
                     }
-                    $imgName = time() . '_c' . $colorId . '_' . rand(1000, 9999) . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-                    $file->move($uploadDir, $imgName);
+                    $imgName = store_optimized_image($file, $uploadDir, 'c' . $colorId, 1080, 85);
 
                     $isPrimary = false;
                     if (!$hasPrimary) {
@@ -990,6 +995,24 @@ class ProductController extends Controller
             'message' => __('Primary image updated successfully'),
             'primary_image' => $img->image,
             'primary_url' => $img->image_url,
+        ]);
+    }
+
+    /**
+     * Toggle product visibility on the customer website via AJAX.
+     */
+    public function toggleWebsite($id)
+    {
+        $product = Product::findOrFail($id);
+        $product->show_on_website = $product->show_on_website ? 0 : 1;
+        $product->save();
+
+        return response()->json([
+            'success' => true,
+            'show_on_website' => (bool) $product->show_on_website,
+            'message' => $product->show_on_website
+                ? __('Product is now visible on the website.')
+                : __('Product is now hidden from the website.'),
         ]);
     }
 }

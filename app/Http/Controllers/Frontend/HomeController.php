@@ -25,19 +25,19 @@ class HomeController extends Controller
         // Dynamic Store Sections & Products from Database
         $storeSections = \App\Models\StoreSection::active()->get()->keyBy('key');
 
-        $superDeals = \App\Models\Product::active()->where('section', 'super_deals')->orderBy('id', 'asc')->take(6)->get();
+        $superDeals = \App\Models\Product::websiteVisible()->where('section', 'super_deals')->orderBy('id', 'asc')->take(6)->get();
         if ($superDeals->count() < 3) {
-            $extra = \App\Models\Product::active()->where('section', '!=', 'trends')->orderBy('id', 'asc')->take(3 - $superDeals->count())->get();
+            $extra = \App\Models\Product::websiteVisible()->where('section', '!=', 'trends')->orderBy('id', 'asc')->take(3 - $superDeals->count())->get();
             $superDeals = $superDeals->concat($extra);
         }
 
-        $trends = \App\Models\Product::active()->where('section', 'trends')->orderBy('id', 'asc')->take(6)->get();
+        $trends = \App\Models\Product::websiteVisible()->where('section', 'trends')->orderBy('id', 'asc')->take(6)->get();
         if ($trends->count() < 3) {
-            $extra = \App\Models\Product::active()->where('section', '!=', 'super_deals')->orderBy('id', 'asc')->take(3 - $trends->count())->get();
+            $extra = \App\Models\Product::websiteVisible()->where('section', '!=', 'super_deals')->orderBy('id', 'asc')->take(3 - $trends->count())->get();
             $trends = $trends->concat($extra);
         }
 
-        $dbProducts = \App\Models\Product::active()->with(['category', 'subCategory'])
+        $dbProducts = \App\Models\Product::websiteVisible()->with(['category', 'subCategory'])
             ->where(function($q) {
                 $q->whereNull('section')
                   ->orWhere('section', 'featured')
@@ -48,7 +48,7 @@ class HomeController extends Controller
             ->take(50)
             ->get();
         if ($dbProducts->isEmpty()) {
-            $dbProducts = \App\Models\Product::active()->with(['category', 'subCategory'])->orderBy('id', 'asc')->take(50)->get();
+            $dbProducts = \App\Models\Product::websiteVisible()->with(['category', 'subCategory'])->orderBy('id', 'asc')->take(50)->get();
         }
 
         return view('frontend.home', compact(
@@ -177,7 +177,8 @@ class HomeController extends Controller
             'color_variants' => $colorVariants,
             'colors' => $colors,
             'sizes' => $sizes,
-            'description' => $dbProduct->description ?: 'Premium quality stylish apparel designed for modern fashion elegance.',
+            'description' => $dbProduct->description ?: 'Premium quality stylish product designed for modern everyday use.',
+            'specifications' => $dbProduct->specifications,
         ];
     }
 
@@ -232,7 +233,7 @@ class HomeController extends Controller
     {
         $categories = $this->getCategories();
         
-        $dbProducts = \App\Models\Product::active()
+        $dbProducts = \App\Models\Product::websiteVisible()
             ->with(['category', 'subCategory', 'childCategory', 'brand', 'productImages.color', 'product_variations.color', 'product_variations.size'])
             ->get()
             ->map(function($p) {
@@ -275,6 +276,21 @@ class HomeController extends Controller
             $filtered = $filtered->filter(fn($p) => isset($p['child_category_id']) && $p['child_category_id'] == $dbChildCategory->id);
         } elseif ($dbSubCategory) {
             $filtered = $filtered->filter(fn($p) => isset($p['sub_category_id']) && $p['sub_category_id'] == $dbSubCategory->id);
+        } elseif ($slug && strtolower($slug) === 'sale') {
+            $saleOnly = $filtered->filter(fn($p) => !empty($p['discount']) && $p['discount'] > 0);
+            if ($dbCategory) {
+                $catOnly = $filtered->filter(fn($p) => isset($p['category_id']) && $p['category_id'] == $dbCategory->id);
+                $filtered = $catOnly->isNotEmpty() ? $catOnly : ($saleOnly->isNotEmpty() ? $saleOnly : $filtered);
+            } elseif ($saleOnly->isNotEmpty()) {
+                $filtered = $saleOnly;
+            }
+        } elseif ($slug && strtolower($slug) === 'just-for-you') {
+            if ($dbCategory) {
+                $catOnly = $filtered->filter(fn($p) => isset($p['category_id']) && $p['category_id'] == $dbCategory->id);
+                if ($catOnly->isNotEmpty()) {
+                    $filtered = $catOnly;
+                }
+            }
         } elseif ($slug && $slug !== 'all') {
             $filtered = $filtered->filter(function($p) use ($slug, $currentCategory, $dbCategory) {
                 if ($dbCategory && isset($p['category_id']) && $p['category_id'] == $dbCategory->id) {
@@ -319,9 +335,13 @@ class HomeController extends Controller
             'product_variations.size',
         ])->find($id);
 
+        if ($dbProduct && !$dbProduct->show_on_website) {
+            abort(404);
+        }
+
         if ($dbProduct) {
             $product = $this->formatProductModel($dbProduct);
-            $relatedProducts = \App\Models\Product::active()
+            $relatedProducts = \App\Models\Product::websiteVisible()
                 ->with(['category', 'subCategory', 'childCategory', 'brand', 'productImages.color', 'product_variations.color', 'product_variations.size'])
                 ->where('id', '!=', $dbProduct->id)
                 ->take(6)
@@ -349,7 +369,7 @@ class HomeController extends Controller
         $query = $request->get('q', '');
         $categories = $this->getCategories();
 
-        $dbProducts = \App\Models\Product::active()->with(['category', 'subCategory', 'brand'])->get()->map(function($p) {
+        $dbProducts = \App\Models\Product::websiteVisible()->with(['category', 'subCategory', 'brand'])->get()->map(function($p) {
             return $this->formatProductModel($p);
         })->toArray();
 

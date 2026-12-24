@@ -42,7 +42,7 @@ class BannerController extends Controller
         $request->validate([
             'title' => 'nullable|string|max:255',
             'subtitle' => 'nullable|string|max:255',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,svg|max:5120',
+            'image' => 'nullable|file|mimes:avif,jpeg,png,jpg,webp,gif,svg|max:5120',
             'image_url_input' => 'nullable|string|max:500',
             'bg_color' => 'nullable|string|max:255',
             'btn_text' => 'nullable|string|max:100',
@@ -93,7 +93,7 @@ class BannerController extends Controller
         $request->validate([
             'title' => 'nullable|string|max:255',
             'subtitle' => 'nullable|string|max:255',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,svg|max:5120',
+            'image' => 'nullable|file|mimes:avif,jpeg,png,jpg,webp,gif,svg|max:5120',
             'image_url_input' => 'nullable|string|max:500',
             'bg_color' => 'nullable|string|max:255',
             'btn_text' => 'nullable|string|max:100',

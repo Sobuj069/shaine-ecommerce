@@ -162,6 +162,7 @@
                                     <th>{{ __('Store Section') }}</th>
                                     <th>{{ __('Barcode') }}</th>
                                     <th>{{ __('Category') }}</th>
+                                    <th>{{ __('Website') }}</th>
                                     <th>{{ __('Price') }}</th>
                                     <th></th>
                                     <th class="header_style_right">{{ __('Action') }}</th>
@@ -312,6 +313,18 @@
                                             @if ($data->childCategory)
                                                 <div><small class="text-primary"><i class="feather icon-corner-down-right"></i> {{ $data->childCategory->name }}</small></div>
                                             @endif
+                                        </td>
+                                        <td>
+                                            @php
+                                                $isOnWeb = (bool) ($data->show_on_website ?? 1);
+                                            @endphp
+                                            <button type="button"
+                                                class="btn btn-sm btn-toggle-website {{ $isOnWeb ? 'btn-success' : 'btn-outline-secondary' }}"
+                                                data-url="{{ route('product.toggle-website', $data->id) }}"
+                                                style="font-size: 11px; padding: 3px 9px; font-weight: 700; white-space: nowrap;">
+                                                <i class="feather {{ $isOnWeb ? 'icon-eye' : 'icon-eye-off' }} mr-1"></i>
+                                                <span>{{ $isOnWeb ? __('Show') : __('Hidden') }}</span>
+                                            </button>
                                         </td>
                                         <td>
                                             <span class="font-weight-bold text-dark">{{ currency_symbol() }} {{ number_format($data->selling_price, 2) }}</span>
@@ -535,6 +548,38 @@
 @push('js')
     <script>
         $(document).ready(function() {
+            // Toggle Show / Hide on Website
+            $(document).on('click', '.btn-toggle-website', function() {
+                var $btn = $(this);
+                $btn.prop('disabled', true);
+                $.ajax({
+                    url: $btn.data('url'),
+                    type: 'POST',
+                    data: { _token: '{{ csrf_token() }}' },
+                    success: function(res) {
+                        if (res.success) {
+                            if (res.show_on_website) {
+                                $btn.removeClass('btn-outline-secondary').addClass('btn-success');
+                                $btn.find('i').removeClass('icon-eye-off').addClass('icon-eye');
+                                $btn.find('span').text('{{ __("Show") }}');
+                            } else {
+                                $btn.removeClass('btn-success').addClass('btn-outline-secondary');
+                                $btn.find('i').removeClass('icon-eye').addClass('icon-eye-off');
+                                $btn.find('span').text('{{ __("Hidden") }}');
+                            }
+                            if (typeof toastMagic !== 'undefined') toastMagic.success(res.message);
+                            else if (typeof toastr !== 'undefined') toastr.success(res.message);
+                        }
+                    },
+                    error: function() {
+                        if (typeof toastr !== 'undefined') toastr.error('{{ __("Failed to update website visibility") }}');
+                    },
+                    complete: function() {
+                        $btn.prop('disabled', false);
+                    }
+                });
+            });
+
             // Product Images Gallery Preview Modal
             $(document).on('click', '.btn-view-product-images', function() {
                 var name = $(this).data('product-name') || '{{ __("Product Images") }}';

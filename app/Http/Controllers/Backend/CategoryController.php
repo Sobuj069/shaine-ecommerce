@@ -41,7 +41,7 @@ class CategoryController extends Controller
         $request->validate([
             'name' => 'required|string|max:255|unique:categories,name',
             'branch_id' => auth()->user()->branch_id == 1 ? 'required|array' : 'nullable',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,svg|max:4096',
+            'image' => 'nullable|file|mimes:avif,jpeg,png,jpg,webp,gif,svg|max:4096',
             'badge' => 'nullable|string|max:50',
             'order_num' => 'nullable|integer',
         ]);
@@ -53,10 +53,7 @@ class CategoryController extends Controller
         $category->order_num = $request->order_num ?? 0;
 
         if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $fileName = time() . '_' . rand(1000, 9999) . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/categories'), $fileName);
-            $category->image = $fileName;
+            $category->image = store_optimized_image($request->file('image'), public_path('uploads/categories'), 'cat', 600, 85);
         }
 
         DB::transaction(function () use ($request, $category) {
@@ -95,7 +92,7 @@ class CategoryController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255|unique:categories,name,' . $id,
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,svg|max:4096',
+            'image' => 'nullable|file|mimes:avif,jpeg,png,jpg,webp,gif,svg|max:4096',
             'badge' => 'nullable|string|max:50',
             'order_num' => 'nullable|integer',
         ]);
@@ -110,10 +107,7 @@ class CategoryController extends Controller
             if (!empty($category->image) && file_exists(public_path('uploads/categories/' . $category->image))) {
                 @unlink(public_path('uploads/categories/' . $category->image));
             }
-            $file = $request->file('image');
-            $fileName = time() . '_' . rand(1000, 9999) . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/categories'), $fileName);
-            $category->image = $fileName;
+            $category->image = store_optimized_image($request->file('image'), public_path('uploads/categories'), 'cat', 600, 85);
         }
 
         DB::transaction(function () use ($request, $category) {
