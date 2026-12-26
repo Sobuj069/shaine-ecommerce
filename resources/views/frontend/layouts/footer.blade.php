@@ -1,3 +1,61 @@
+@php
+    $footerPagesBySection = collect();
+    if (\Illuminate\Support\Facades\Schema::hasTable('pages')) {
+        $footerPagesBySection = \App\Models\Page::active()
+            ->orderBy('order_num')
+            ->orderBy('id')
+            ->get()
+            ->groupBy('section');
+    }
+
+    $siteName = get_setting('com_name') ?: 'FaizansBD.com';
+
+    $fallbackCompanyPages = [
+        ['slug' => 'about-us', 'title' => 'About ' . $siteName],
+        ['slug' => 'fashion-blogger', 'title' => 'Fashion Blogger'],
+        ['slug' => 'social-responsibility', 'title' => 'Social Responsibility'],
+        ['slug' => 'careers', 'title' => 'Careers'],
+    ];
+
+    $fallbackHelpPages = [
+        ['slug' => 'shipping-info', 'title' => 'Shipping Info'],
+        ['slug' => 'returns', 'title' => 'Returns'],
+        ['slug' => 'refund', 'title' => 'Refund'],
+        ['slug' => 'how-to-order', 'title' => 'How To Order'],
+        ['slug' => 'how-to-track', 'title' => 'How To Track'],
+        ['slug' => 'size-guide', 'title' => 'Size Guide'],
+    ];
+
+    $fallbackCarePages = [
+        ['slug' => 'contact-us', 'title' => 'Contact Us'],
+        ['slug' => 'payment-method', 'title' => 'Payment Method'],
+        ['slug' => 'faq', 'title' => 'FAQ'],
+    ];
+
+    $fallbackLegalPages = [
+        ['slug' => 'privacy-center', 'title' => 'Privacy Center'],
+        ['slug' => 'privacy-cookie-policy', 'title' => 'Privacy & Cookie Policy'],
+        ['slug' => 'terms-conditions', 'title' => 'Terms & Conditions'],
+        ['slug' => 'marketplace-ip-rules', 'title' => 'Marketplace IP Rules'],
+        ['slug' => 'ip-notice', 'title' => 'IP Notice'],
+        ['slug' => 'imprint', 'title' => 'Imprint'],
+        ['slug' => 'ad-choice', 'title' => 'Ad Choice'],
+    ];
+
+    $companyPages = $footerPagesBySection->get('company_info');
+    $helpPages = $footerPagesBySection->get('help_support');
+    $carePages = $footerPagesBySection->get('customer_care');
+    $legalPages = $footerPagesBySection->get('legal');
+
+    $socialItems = [
+        ['key' => 'social_facebook', 'label' => 'Facebook', 'icon' => 'fa-brands fa-facebook-f'],
+        ['key' => 'social_instagram', 'label' => 'Instagram', 'icon' => 'fa-brands fa-instagram'],
+        ['key' => 'social_youtube', 'label' => 'YouTube', 'icon' => 'fa-brands fa-youtube'],
+        ['key' => 'social_twitter', 'label' => 'Twitter / X', 'icon' => 'fa-brands fa-x-twitter'],
+        ['key' => 'social_tiktok', 'label' => 'TikTok', 'icon' => 'fa-brands fa-tiktok'],
+    ];
+@endphp
+
 <!-- ==========================================
      OFFICIAL FOOTER
      ========================================== -->
@@ -14,10 +72,15 @@
                 <div style="min-width: 140px;">
                     <h4 style="font-size: 13px; font-weight: 800; color: #000000; text-transform: uppercase; margin: 0 0 16px; letter-spacing: 0.3px;">COMPANY INFO</h4>
                     <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; color: #333333; line-height: 2.15;">
-                        <li><a href="{{ route('frontend.category', 'all') }}" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">About {{ get_setting('com_name') ?: 'FAST IT' }}</a></li>
-                        <li><a href="#" onclick="showToast('{{ get_setting('com_name') ?: 'FAST IT' }} Fashion Blogger Program: Earn rewards by sharing outfits')" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Fashion Blogger</a></li>
-                        <li><a href="#" onclick="showToast('{{ get_setting('com_name') ?: 'FAST IT' }} Social Responsibility: Committed to green supply chain & sustainability')" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Social Responsibility</a></li>
-                        <li><a href="#" onclick="showToast('Careers at {{ get_setting('com_name') ?: 'FAST IT' }}: Join our global team')" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Careers</a></li>
+                        @if($companyPages && $companyPages->count())
+                            @foreach($companyPages as $fp)
+                                <li><a href="{{ route('frontend.page', $fp->slug) }}" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">{{ $fp->title }}</a></li>
+                            @endforeach
+                        @else
+                            @foreach($fallbackCompanyPages as $fp)
+                                <li><a href="{{ route('frontend.page', $fp['slug']) }}" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">{{ $fp['title'] }}</a></li>
+                            @endforeach
+                        @endif
                     </ul>
                 </div>
 
@@ -25,13 +88,15 @@
                 <div style="min-width: 140px;">
                     <h4 style="font-size: 13px; font-weight: 800; color: #000000; text-transform: uppercase; margin: 0 0 16px; letter-spacing: 0.3px;">HELP & SUPPORT</h4>
                     <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; color: #333333; line-height: 2.15;">
-                        <li><a href="#" onclick="showToast('Free Delivery across Bangladesh on orders {{ currency_symbol() }} 2,000+')" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Shipping Info</a></li>
-                        <li><a href="#" onclick="showToast('7-Day Easy Returns policy across Bangladesh')" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Returns</a></li>
-                        <li><a href="#" onclick="showToast('Fast refund directly to your original payment method')" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Refund</a></li>
-                        <li><a href="#" onclick="showToast('How To Order: Choose style, pick size, and checkout securely')" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">How To Order</a></li>
-                        <li><a href="#" onclick="showToast('Track your package with real-time tracking updates')" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">How To Track</a></li>
-                        <li><a href="#" onclick="showToast('Size Guide: Find your perfect fit with our body measurement chart')" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Size Guide</a></li>
-                        <li><a href="#" onclick="showToast('{{ get_setting('com_name') ?: 'FAST IT' }} VIP: Earn tiered points and exclusive VIP discounts')" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">{{ get_setting('com_name') ?: 'FAST IT' }} VIP</a></li>
+                        @if($helpPages && $helpPages->count())
+                            @foreach($helpPages as $fp)
+                                <li><a href="{{ route('frontend.page', $fp->slug) }}" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">{{ $fp->title }}</a></li>
+                            @endforeach
+                        @else
+                            @foreach($fallbackHelpPages as $fp)
+                                <li><a href="{{ route('frontend.page', $fp['slug']) }}" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">{{ $fp['title'] }}</a></li>
+                            @endforeach
+                        @endif
                     </ul>
                 </div>
 
@@ -39,10 +104,15 @@
                 <div style="min-width: 140px;">
                     <h4 style="font-size: 13px; font-weight: 800; color: #000000; text-transform: uppercase; margin: 0 0 16px; letter-spacing: 0.3px;">CUSTOMER CARE</h4>
                     <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; color: #333333; line-height: 2.15;">
-                        <li><a href="#" onclick="showToast('Contact Us: 24/7 Virtual Assistant & Customer Support')" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Contact us</a></li>
-                        <li><a href="#" onclick="showToast('Payment Methods: Cash on Delivery, bKash, Nagad, Rocket, Visa, Mastercard')" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Payment Method</a></li>
-                        <li><a href="#" onclick="showToast('Bonus Points: 100 Points = {{ currency_symbol() }} 50 off your order')" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Bonus Point</a></li>
-                        <li><a href="#" onclick="showToast('FAQ: Frequently Asked Questions & Delivery info')" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">FAQ</a></li>
+                        @if($carePages && $carePages->count())
+                            @foreach($carePages as $fp)
+                                <li><a href="{{ route('frontend.page', $fp->slug) }}" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">{{ $fp->title }}</a></li>
+                            @endforeach
+                        @else
+                            @foreach($fallbackCarePages as $fp)
+                                <li><a href="{{ route('frontend.page', $fp['slug']) }}" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">{{ $fp['title'] }}</a></li>
+                            @endforeach
+                        @endif
                     </ul>
                 </div>
 
@@ -57,14 +127,20 @@
                     <div>
                         <h4 style="font-size: 13px; font-weight: 800; color: #000000; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.3px;">FIND US ON</h4>
                         <div style="display: flex; align-items: center; gap: 16px; font-size: 18px; color: #000000;">
-                            <a href="https://facebook.com" target="_blank" title="Facebook" style="color: #000000; text-decoration: none;"><i class="fa-brands fa-facebook-f"></i></a>
-                            <a href="https://instagram.com" target="_blank" title="Instagram" style="color: #000000; text-decoration: none;"><i class="fa-brands fa-instagram"></i></a>
-                            <a href="https://x.com" target="_blank" title="Twitter / X" style="color: #000000; text-decoration: none;"><i class="fa-brands fa-x-twitter"></i></a>
-                            <a href="https://youtube.com" target="_blank" title="YouTube" style="color: #000000; text-decoration: none;"><i class="fa-brands fa-youtube"></i></a>
-                            <a href="https://pinterest.com" target="_blank" title="Pinterest" style="color: #000000; text-decoration: none;"><i class="fa-brands fa-pinterest-p"></i></a>
-                            <a href="https://snapchat.com" target="_blank" title="Snapchat" style="color: #000000; text-decoration: none;"><i class="fa-brands fa-snapchat"></i></a>
-                            <a href="https://tiktok.com" target="_blank" title="TikTok" style="color: #000000; text-decoration: none;"><i class="fa-brands fa-tiktok"></i></a>
-                            <a href="https://linkedin.com" target="_blank" title="LinkedIn" style="color: #000000; text-decoration: none;"><i class="fa-brands fa-linkedin-in"></i></a>
+                            @foreach($socialItems as $social)
+                                @php
+                                    $rawUrl = trim((string) get_setting($social['key']));
+                                    $finalUrl = '';
+                                    if ($rawUrl !== '') {
+                                        $finalUrl = preg_match('~^https?://~i', $rawUrl) ? $rawUrl : 'https://' . ltrim($rawUrl, '/');
+                                    }
+                                @endphp
+                                @if($finalUrl !== '')
+                                    <a href="{{ $finalUrl }}" target="_blank" rel="noopener noreferrer" title="{{ $social['label'] }}" style="color: #000000; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#000000'"><i class="{{ $social['icon'] }}"></i></a>
+                                @else
+                                    <a href="#" onclick="event.preventDefault(); showToast('{{ $social['label'] }} link is not configured yet in Admin Settings.')" title="{{ $social['label'] }}" style="color: #999999; text-decoration: none;"><i class="{{ $social['icon'] }}"></i></a>
+                                @endif
+                            @endforeach
                         </div>
                     </div>
 
@@ -225,19 +301,21 @@
         <div style="margin-top: 45px; font-size: 11px; color: #666666; line-height: 1.8;">
             <div>©2009-{{ date('Y') }} {{ get_setting('com_name') ?: 'FAST IT' }} All Rights Reserved</div>
             <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 4px;">
-                <a href="#" style="color: #666666; text-decoration: underline;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#666'">Privacy Center</a>
-                <span style="color: #cccccc;">|</span>
-                <a href="#" style="color: #666666; text-decoration: underline;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#666'">Privacy & Cookie Policy</a>
-                <span style="color: #cccccc;">|</span>
-                <a href="#" style="color: #666666; text-decoration: underline;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#666'">Terms & Conditions</a>
-                <span style="color: #cccccc;">|</span>
-                <a href="#" style="color: #666666; text-decoration: underline;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#666'">Marketplace IP Rules</a>
-                <span style="color: #cccccc;">|</span>
-                <a href="#" style="color: #666666; text-decoration: underline;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#666'">IP Notice</a>
-                <span style="color: #cccccc;">|</span>
-                <a href="#" style="color: #666666; text-decoration: underline;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#666'">Imprint</a>
-                <span style="color: #cccccc;">|</span>
-                <a href="#" style="color: #666666; text-decoration: underline;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#666'">Ad Choice</a>
+                @if($legalPages && $legalPages->count())
+                    @foreach($legalPages as $idx => $lp)
+                        @if($idx > 0)
+                            <span style="color: #cccccc;">|</span>
+                        @endif
+                        <a href="{{ route('frontend.page', $lp->slug) }}" style="color: #666666; text-decoration: underline;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#666'">{{ $lp->title }}</a>
+                    @endforeach
+                @else
+                    @foreach($fallbackLegalPages as $idx => $lp)
+                        @if($idx > 0)
+                            <span style="color: #cccccc;">|</span>
+                        @endif
+                        <a href="{{ route('frontend.page', $lp['slug']) }}" style="color: #666666; text-decoration: underline;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#666'">{{ $lp['title'] }}</a>
+                    @endforeach
+                @endif
                 <i class="fa-solid fa-location-dot" style="margin-left: 4px; color: #000000; font-size: 12px;" title="Bangladesh"></i>
             </div>
         </div>

@@ -38,6 +38,7 @@ use App\Http\Controllers\Backend\CategoryController;
 use App\Http\Controllers\Backend\SubCategoryController;
 use App\Http\Controllers\Backend\ChildCategoryController;
 use App\Http\Controllers\Backend\BannerController;
+use App\Http\Controllers\Backend\PageController;
 use App\Http\Controllers\Backend\StoreSectionController;
 use App\Http\Controllers\Backend\WebsiteOrderController;
 use App\Http\Controllers\Backend\CustomerController;
@@ -83,6 +84,7 @@ Route::get('/checkout', [\App\Http\Controllers\Frontend\HomeController::class, '
 Route::post('/checkout/place-order', [\App\Http\Controllers\Frontend\HomeController::class, 'placeOrder'])->name('frontend.place_order');
 Route::get('/order-confirmation/{order_number?}', [\App\Http\Controllers\Frontend\HomeController::class, 'orderConfirmation'])->name('frontend.order_confirmation');
 Route::get('/customer-login', [\App\Http\Controllers\Frontend\HomeController::class, 'authPage'])->name('frontend.login');
+Route::get('/page/{slug}', [\App\Http\Controllers\Frontend\HomeController::class, 'page'])->name('frontend.page');
 Route::get('/shein-login', fn() => redirect()->route('frontend.login'));
 
 // CLear
@@ -332,6 +334,10 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
     // --------------------> banners <--------------------
     Route::post('/banner/{id}/toggle-status', [BannerController::class, 'toggleStatus'])->name('banner.toggle-status');
     Route::resource('banner', BannerController::class)->except(['show', 'edit', 'create']);
+
+    // --------------------> footer & static pages <--------------------
+    Route::post('/page/{id}/toggle-status', [PageController::class, 'toggleStatus'])->name('page.toggle-status')->withoutMiddleware('permission');
+    Route::resource('page', PageController::class)->except(['show']);
 
     // --------------------> color <--------------------
     Route::resource('color', ColorController::class);

@@ -417,6 +417,22 @@ class HomeController extends Controller
     }
 
     /**
+     * Dynamic Footer / Static Content Page
+     */
+    public function page($slug)
+    {
+        $page = \App\Models\Page::active()->where('slug', $slug)->firstOrFail();
+        $categories = $this->getCategories();
+        $footerPagesBySection = \App\Models\Page::active()
+            ->orderBy('order_num', 'asc')
+            ->orderBy('id', 'asc')
+            ->get()
+            ->groupBy('section');
+
+        return view('frontend.page', compact('page', 'categories', 'footerPagesBySection'));
+    }
+
+    /**
      * Storefront Checkout Page (Bangladesh)
      */
     public function checkout()

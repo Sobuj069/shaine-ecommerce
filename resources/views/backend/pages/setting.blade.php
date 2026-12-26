@@ -91,6 +91,36 @@
                     </div>
                 </div>
 
+                <p class="section-label mt-6">{{ __('Social Media Links') }}</p>
+
+                <div class="field-grid grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="field">
+                        <label>{{ __('Facebook URL') }}</label>
+                        <input type="hidden" name="types[]" value="social_facebook">
+                        <input type="text" name="social_facebook" value="{{ get_setting('social_facebook') }}" placeholder="https://facebook.com/yourpage">
+                    </div>
+                    <div class="field">
+                        <label>{{ __('Instagram URL') }}</label>
+                        <input type="hidden" name="types[]" value="social_instagram">
+                        <input type="text" name="social_instagram" value="{{ get_setting('social_instagram') }}" placeholder="https://instagram.com/yourpage">
+                    </div>
+                    <div class="field">
+                        <label>{{ __('YouTube URL') }}</label>
+                        <input type="hidden" name="types[]" value="social_youtube">
+                        <input type="text" name="social_youtube" value="{{ get_setting('social_youtube') }}" placeholder="https://youtube.com/@yourchannel">
+                    </div>
+                    <div class="field">
+                        <label>{{ __('Twitter / X URL') }}</label>
+                        <input type="hidden" name="types[]" value="social_twitter">
+                        <input type="text" name="social_twitter" value="{{ get_setting('social_twitter') }}" placeholder="https://x.com/yourhandle">
+                    </div>
+                    <div class="field col-span-1 md:col-span-2">
+                        <label>{{ __('TikTok URL') }}</label>
+                        <input type="hidden" name="types[]" value="social_tiktok">
+                        <input type="text" name="social_tiktok" value="{{ get_setting('social_tiktok') }}" placeholder="https://tiktok.com/@yourhandle">
+                    </div>
+                </div>
+
                 <p class="section-label mt-6">{{ __('Special Deals Welcome Popup') }}</p>
 
                 <div class="field-grid grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
