@@ -206,7 +206,7 @@
 </div>
     <!-- 2. DYNAMIC SUPER DEALS & TRENDS SPLIT SECTIONS -->
     <div class="shein-container" style="max-width: 1440px; margin: 16px auto 0; padding: 0 16px;">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px;">
+        <div class="home-split-grid">
             {{-- Left Block: SuperDeals / Dynamic Left Section --}}
             <div style="background: #ffffff; border-radius: 6px; padding: 12px 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid #f1f5f9;">
                 <div style="margin-bottom: 10px;">
@@ -270,7 +270,7 @@
     <!-- 3. CATEGORY TABS & 5-COLUMN PRODUCT GRID -->
     <section class="shein-product-showcase-section" style="max-width: 1440px; margin: 26px auto 30px; padding: 0 16px;">
         {{-- Category Tabs Bar --}}
-        <div class="shein-tab-nav-bar" style="display: flex; justify-content: center; align-items: center; gap: 26px; border-bottom: 1px solid #ebebeb; overflow-x: auto; white-space: nowrap; margin-bottom: 18px; padding-bottom: 0;">
+        <div class="shein-tab-nav-bar">
             <button type="button" class="shein-tab-pill active" onclick="switchCategoryTab('women', this)">Women</button>
             <button type="button" class="shein-tab-pill" onclick="switchCategoryTab('men', this)">Men</button>
             <button type="button" class="shein-tab-pill" onclick="switchCategoryTab('plus', this)">Plus</button>
@@ -411,8 +411,8 @@
         </div>
     </section>
 
-    <!-- 6. FLOATING BACK TO TOP BUTTON -->
-    <div class="j-up-to-top_container" onclick="window.scrollTo({top:0, behavior:'smooth'})" style="position:fixed; bottom:70px; right:24px; width:44px; height:44px; background:#fff; border-radius:50%; box-shadow:0 4px 14px rgba(0,0,0,0.15); display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:990; border:1px solid #eee; transition:all 0.2s;" title="Back to Top">
+    <!-- 6. FLOATING BACK TO TOP BUTTON (handled by footer on mobile to prevent overlap) -->
+    <div class="j-up-to-top_container home-back-to-top" onclick="window.scrollTo({top:0, behavior:'smooth'})" style="position:fixed; bottom:70px; right:24px; width:44px; height:44px; background:#fff; border-radius:50%; box-shadow:0 4px 14px rgba(0,0,0,0.15); display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:990; border:1px solid #eee; transition:all 0.2s;" title="Back to Top">
         <i class="fa-solid fa-chevron-up" style="color:#000; font-size:16px;"></i>
     </div>
 
@@ -420,15 +420,101 @@
 
 @push('styles')
 <style>
+    .home-split-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+    .shein-tab-nav-bar {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 26px;
+        border-bottom: 1px solid #ebebeb;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        white-space: nowrap;
+        margin-bottom: 18px;
+        padding-bottom: 0;
+    }
     .shein-card-grid {
         display: grid !important;
         grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
         gap: 14px 10px !important;
     }
+    @media (max-width: 1024px) {
+        .shein-card-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        }
+    }
     @media (max-width: 768px) {
+        .home-split-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        .shein-tab-nav-bar {
+            justify-content: flex-start;
+            gap: 16px;
+        }
         .shein-card-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
             gap: 10px 8px !important;
+        }
+        .home-back-to-top {
+            display: none !important;
+        }
+        .hero-graphic-banner {
+            height: 46vw !important;
+            min-height: 150px !important;
+            max-height: 240px !important;
+        }
+        .new-trends-frame {
+            height: auto !important;
+            min-height: 190px !important;
+            max-height: none !important;
+        }
+        .new-trends-frame__main-content {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            padding: 20px 14px !important;
+            gap: 12px !important;
+        }
+        .new-trends-frame__content {
+            padding-left: 4px !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        .new-trends-frame__content > div:first-child {
+            font-size: 22px !important;
+            letter-spacing: 0.6px !important;
+        }
+        .new-trends-frame__content > div:nth-child(2) {
+            font-size: 12px !important;
+            margin: 6px 0 12px !important;
+        }
+        .new-trends-frame__products {
+            display: none !important;
+        }
+        .category-swiper-btn-prev, .category-swiper-btn-next {
+            width: 26px !important;
+            height: 26px !important;
+        }
+        .ugc-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+        }
+    }
+    @media (max-width: 480px) {
+        .home-split-grid > div {
+            padding: 10px !important;
+        }
+        .home-split-grid .super-deal-card > div:last-child > div:first-child,
+        .home-split-grid .trend-deal-card > div:last-child > div:first-child {
+            font-size: 12.5px !important;
+        }
+        .ugc-section h3 {
+            font-size: 17px !important;
         }
     }
     .shein-tab-nav-bar::-webkit-scrollbar {

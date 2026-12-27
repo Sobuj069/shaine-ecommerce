@@ -12,13 +12,13 @@
     </div>
 
     <!-- Free Shipping Progress Notice -->
-    <div style="background: #FFF7F5; border: 1px solid #FFE4DE; padding: 16px 24px; border-radius: 4px; margin-bottom: 28px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+    <div class="cart-shipping-strip">
+        <div class="cart-shipping-top">
             <div style="font-size: 13px; font-weight: 700; color: var(--shein-red); display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-truck-fast"></i>
+                <i class="fa-solid fa-truck-fast" style="flex-shrink: 0;"></i>
                 <span id="pageMeterText">Add {{ currency_symbol() }} 2,000 more to unlock FREE STANDARD SHIPPING!</span>
             </div>
-            <span style="font-size: 12px; font-weight: 800; color: #222;">Standard Shipping: {{ currency_symbol() }} 60.00</span>
+            <span style="font-size: 12px; font-weight: 800; color: #222; white-space: nowrap;">Standard Shipping: {{ currency_symbol() }} 60.00</span>
         </div>
         <div style="background: #FFE4DE; height: 7px; border-radius: 4px; overflow: hidden;">
             <div id="pageMeterFill" style="background: var(--shein-red); height: 100%; width: 0%; transition: width 0.3s ease;"></div>
@@ -26,9 +26,9 @@
     </div>
 
     <!-- Main 2-Column Cart Layout -->
-    <div style="display: grid; grid-template-columns: 1fr 380px; gap: 36px; align-items: start;" id="cartPageLayout">
+    <div class="cart-page-layout" id="cartPageLayout">
         <!-- Left: Items Table / List -->
-        <div>
+        <div style="min-width: 0;">
             <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 2px solid #222; margin-bottom: 20px;">
                 <h1 style="font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; margin: 0;">
                     SHOPPING BAG (<span id="cartCountTitle">0</span>)
@@ -54,7 +54,7 @@
             </div>
 
             <!-- Trust Badges & Guarantee -->
-            <div style="margin-top: 36px; background: #fbfbfb; border: 1px solid #eee; border-radius: 4px; padding: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; font-size: 12px; text-align: center;">
+            <div class="cart-trust-grid">
                 <div>
                     <i class="fa-solid fa-rotate-left" style="font-size: 20px; color: #222; margin-bottom: 6px;"></i>
                     <div style="font-weight: 700;">7-Day Easy Return</div>
@@ -74,7 +74,7 @@
         </div>
 
         <!-- Right: Order Summary Sidebar -->
-        <div style="position: sticky; top: 90px; background: #ffffff; border: 1px solid #eeeeee; border-radius: 4px; padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.04);">
+        <div class="cart-summary-card">
             <h3 style="font-size: 16px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 18px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
                 ORDER SUMMARY
             </h3>
@@ -153,6 +153,31 @@
 </div>
 @endsection
 
+@push('styles')
+<style>
+    .cart-shipping-strip { background: #FFF7F5; border: 1px solid #FFE4DE; padding: 14px 20px; border-radius: 4px; margin-bottom: 24px; }
+    .cart-shipping-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 8px; }
+    .cart-page-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 36px; align-items: start; }
+    .cart-summary-card { position: sticky; top: 90px; background: #fff; border: 1px solid #eee; border-radius: 4px; padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); min-width: 0; }
+    .cart-trust-grid { margin-top: 32px; background: #fbfbfb; border: 1px solid #eee; border-radius: 4px; padding: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; font-size: 12px; text-align: center; }
+    .cart-item-row { display: flex; gap: 16px; padding: 18px 0; border-bottom: 1px solid #eee; position: relative; }
+    .cart-item-thumb { width: 100px; height: 133px; object-fit: cover; border-radius: 2px; display: block; }
+
+    @media (max-width: 900px) {
+        .cart-page-layout { grid-template-columns: 1fr; gap: 24px; }
+        .cart-summary-card { position: static; padding: 18px; }
+    }
+    @media (max-width: 640px) {
+        .cart-shipping-strip { padding: 12px 14px; }
+        .cart-item-row { gap: 12px; padding: 14px 0; }
+        .cart-item-thumb { width: 78px; height: 104px; }
+        .cart-trust-grid { grid-template-columns: 1fr; gap: 12px; padding: 14px; text-align: left; }
+        .cart-trust-grid > div { display: flex; align-items: center; gap: 12px; }
+        .cart-trust-grid i { margin-bottom: 0 !important; flex-shrink: 0; width: 24px; text-align: center; }
+    }
+</style>
+@endpush
+
 @push('scripts')
 <script>
     let usePoints = false;
@@ -190,36 +215,36 @@
             subtotal += lineTotal;
 
             html += `
-                <div style="display: flex; gap: 18px; padding: 20px 0; border-bottom: 1px solid #eee; position: relative;">
-                    <a href="{{ url('/product') }}/${item.id}">
-                        <img src="${item.image}" alt="${item.name}" style="width: 100px; height: 133px; object-fit: cover; border-radius: 2px;">
+                <div class="cart-item-row">
+                    <a href="{{ url('/product') }}/${item.id}" style="flex-shrink: 0;">
+                        <img src="${item.image}" alt="${item.name}" class="cart-item-thumb">
                     </a>
-                    <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between;">
                         <div>
-                            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
-                                <a href="{{ url('/product') }}/${item.id}" style="font-size: 14px; font-weight: 600; color: #222; line-height: 1.35; max-width: 80%;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
+                                <a href="{{ url('/product') }}/${item.id}" style="font-size: 13.5px; font-weight: 600; color: #222; line-height: 1.35; word-break: break-word;">
                                     ${item.name}
                                 </a>
-                                <button type="button" onclick="deleteFullCartItem(${idx})" style="color: #999; font-size: 16px; cursor: pointer;" title="Remove Item">
+                                <button type="button" onclick="deleteFullCartItem(${idx})" style="color: #999; font-size: 16px; cursor: pointer; flex-shrink: 0;" title="Remove Item">
                                     <i class="fa-regular fa-trash-can"></i>
                                 </button>
                             </div>
-                            <div style="display: flex; gap: 14px; font-size: 12px; color: #666; margin-top: 6px;">
+                            <div style="display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; color: #666; margin-top: 6px;">
                                 <span>Size: <strong style="color: #111;">${item.size}</strong></span>
                                 <span>Color: <strong style="color: #111;">${item.color || 'Standard'}</strong></span>
                             </div>
                         </div>
 
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px;">
-                            <div style="display: flex; align-items: baseline; gap: 8px;">
-                                <span style="font-size: 18px; font-weight: 900; color: var(--shein-red);">${CURRENCY} ${item.price.toFixed(2)}</span>
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
+                            <div style="display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 8px;">
+                                <span style="font-size: 17px; font-weight: 900; color: var(--shein-red);">${CURRENCY} ${item.price.toFixed(2)}</span>
                                 <span style="font-size: 12px; color: #999; text-decoration: line-through;">${CURRENCY} ${(item.price * 1.8).toFixed(2)}</span>
                             </div>
 
                             <div style="display: flex; align-items: center; border: 1px solid #ccc; border-radius: 2px;">
-                                <button type="button" style="width: 32px; height: 32px; font-size: 16px; background: none; border: none; cursor: pointer;" onclick="alterFullCartQty(${idx}, -1)">-</button>
-                                <span style="width: 40px; text-align: center; font-weight: 700; font-size: 13px;">${item.qty}</span>
-                                <button type="button" style="width: 32px; height: 32px; font-size: 16px; background: none; border: none; cursor: pointer;" onclick="alterFullCartQty(${idx}, 1)">+</button>
+                                <button type="button" style="width: 30px; height: 30px; font-size: 15px; background: none; border: none; cursor: pointer;" onclick="alterFullCartQty(${idx}, -1)">-</button>
+                                <span style="width: 34px; text-align: center; font-weight: 700; font-size: 13px;">${item.qty}</span>
+                                <button type="button" style="width: 30px; height: 30px; font-size: 15px; background: none; border: none; cursor: pointer;" onclick="alterFullCartQty(${idx}, 1)">+</button>
                             </div>
                         </div>
                     </div>

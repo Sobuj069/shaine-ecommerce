@@ -143,10 +143,9 @@
    ======================================================== */
 .shein-welcome-backdrop {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     background: rgba(0, 0, 0, 0.72);
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
@@ -154,7 +153,7 @@
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 54px 16px 20px;
     box-sizing: border-box;
     opacity: 0;
     transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -493,22 +492,60 @@
 }
 
 @media (max-width: 480px) {
+    .shein-welcome-backdrop {
+        padding: 46px 12px 16px;
+    }
+    .shein-welcome-wrapper {
+        max-width: 100%;
+    }
+    .shein-modal-close-btn {
+        top: -42px;
+        right: 2px;
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+    .shein-gift-ribbon-container {
+        transform: translateX(-50%) scale(0.8);
+        top: -40px;
+    }
     .shein-welcome-card {
-        padding: 38px 16px 18px;
+        padding: 36px 14px 16px;
+        border-radius: 16px;
+        max-height: 76vh;
+        overflow-y: auto;
     }
     .shein-ticket-left {
-        width: 115px;
-        min-width: 115px;
+        width: 102px;
+        min-width: 96px;
+        padding: 18px 6px 8px;
+    }
+    .shein-ticket-right {
+        padding: 10px 10px 8px;
+        min-width: 0;
+    }
+    .shein-ticket-title {
+        font-size: 13px;
     }
     .shein-ticket-amount .val {
-        font-size: 26px;
+        font-size: 24px;
+    }
+    .shein-ticket-amount .unit {
+        font-size: 11px;
     }
     .shein-welcome-title {
-        font-size: 19px;
+        font-size: 17px;
+        margin-bottom: 14px;
+    }
+    .shein-btn-collect-all {
+        height: 44px;
+        font-size: 14px;
     }
     .shein-floating-deals-badge {
-        bottom: 75px; /* Above mobile bottom bar */
-        left: 14px;
+        bottom: 68px; /* Above mobile bottom bar */
+        left: 10px;
+        padding: 7px 12px;
+        font-size: 11px;
     }
 }
 </style>

@@ -3,19 +3,19 @@
 @section('title', $page->title . ' | ' . (get_setting('com_name') ?: 'FaizansBD.com'))
 
 @section('content')
-<div class="shein-container" style="max-width: 1240px; margin: 0 auto; padding: 28px 20px 80px;">
+<div class="shein-container dp-container">
     <!-- Breadcrumb -->
-    <div style="font-size: 11.5px; color: #767676; margin-bottom: 22px;">
+    <div style="font-size: 11.5px; color: #767676; margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center;">
         <a href="{{ route('frontend.home') }}" style="color: #444;">Home</a>
-        <span style="margin: 0 6px;">/</span>
+        <span>/</span>
         <span>{{ $page->section_label }}</span>
-        <span style="margin: 0 6px;">/</span>
+        <span>/</span>
         <span style="color: #111; font-weight: 700;">{{ $page->title }}</span>
     </div>
 
-    <div class="dynamic-page-grid" style="display: grid; grid-template-columns: 260px 1fr; gap: 32px; align-items: start;">
+    <div class="dynamic-page-grid">
         <!-- Sidebar Navigation -->
-        <aside style="background: #fafafa; border: 1px solid #eeeeee; border-radius: 6px; padding: 20px;">
+        <aside class="dp-sidebar">
             @foreach (\App\Models\Page::SECTIONS as $secKey => $secLabel)
                 @php
                     $secItems = $footerPagesBySection->get($secKey, collect());
@@ -42,8 +42,8 @@
         </aside>
 
         <!-- Main Page Content -->
-        <article style="background: #ffffff; border: 1px solid #eeeeee; border-radius: 6px; padding: 34px 38px; box-shadow: 0 2px 12px rgba(0,0,0,0.03);">
-            <h1 style="font-size: 26px; font-weight: 900; color: #111; margin: 0 0 6px; letter-spacing: 0.2px;">
+        <article class="dp-article">
+            <h1 class="dp-title">
                 {{ $page->title }}
             </h1>
             <div style="font-size: 11.5px; color: #888; margin-bottom: 24px; padding-bottom: 14px; border-bottom: 1px solid #eee;">
@@ -62,6 +62,13 @@
 </div>
 
 <style>
+    .dp-container { max-width: 1240px; margin: 0 auto; padding: 28px 20px 80px; }
+    .dynamic-page-grid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; align-items: start; }
+    .dp-sidebar { background: #fafafa; border: 1px solid #eeeeee; border-radius: 6px; padding: 20px; min-width: 0; }
+    .dp-article { background: #ffffff; border: 1px solid #eeeeee; border-radius: 6px; padding: 34px 38px; box-shadow: 0 2px 12px rgba(0,0,0,0.03); min-width: 0; }
+    .dp-title { font-size: 26px; font-weight: 900; color: #111; margin: 0 0 6px; letter-spacing: 0.2px; }
+    .dynamic-page-content { overflow-x: auto; word-break: break-word; }
+    .dynamic-page-content img { max-width: 100%; height: auto; }
     .dynamic-page-content h2, .dynamic-page-content h3, .dynamic-page-content h4 {
         color: #111;
         font-weight: 800;
@@ -70,11 +77,15 @@
     .dynamic-page-content p { margin: 0 0 12px; }
     .dynamic-page-content ul, .dynamic-page-content ol { padding-left: 22px; margin: 0 0 14px; }
     .dynamic-page-content li { margin-bottom: 6px; }
-    .dynamic-page-content table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+    .dynamic-page-content table { width: 100%; border-collapse: collapse; margin: 14px 0; min-width: 320px; }
     .dynamic-page-content table th, .dynamic-page-content table td { border: 1px solid #e5e7eb; padding: 9px 12px; text-align: left; font-size: 13px; }
     .dynamic-page-content table th { background: #f8fafc; font-weight: 700; }
     @media (max-width: 820px) {
-        .dynamic-page-grid { grid-template-columns: 1fr !important; }
+        .dp-container { padding: 16px 12px 54px; }
+        .dynamic-page-grid { grid-template-columns: 1fr; gap: 18px; }
+        .dp-article { order: 1; padding: 20px 16px; }
+        .dp-sidebar { order: 2; padding: 16px; }
+        .dp-title { font-size: 21px; }
     }
 </style>
 @endsection

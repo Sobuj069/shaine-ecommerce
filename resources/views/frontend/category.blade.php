@@ -3,39 +3,44 @@
 @section('title', $currentCategory . ' | ' . (get_setting('com_name') ?: 'FAST IT'))
 
 @section('content')
-<div class="shein-container" style="padding-top: 20px; padding-bottom: 70px;">
+<div class="shein-container cat-page-container">
     <!-- Breadcrumb -->
-    <div style="font-size: 11px; color: #767676; margin-bottom: 16px;">
+    <div class="cat-breadcrumb">
         <a href="{{ route('frontend.home') }}" style="color: #444;">Home</a>
-        <span style="margin: 0 6px;">/</span>
+        <span>/</span>
         <a href="{{ route('frontend.category', 'all') }}" style="color: #444;">Clothing</a>
-        <span style="margin: 0 6px;">/</span>
+        <span>/</span>
         <span style="color: #111; font-weight: 700;">{{ $currentCategory }}</span>
     </div>
 
     <!-- Category Header -->
-    <div style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--shein-border); padding-bottom: 16px; margin-bottom: 24px;">
+    <div class="cat-header-row">
         <div>
-            <h1 style="font-size: 26px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; margin: 0;">{{ $currentCategory }}</h1>
-            <p style="color: #767676; font-size: 12px; margin-top: 4px;">{{ count($products) }} items found • Updated every hour</p>
+            <h1 class="cat-page-title">{{ $currentCategory }}</h1>
+            <p style="color: #767676; font-size: 12px; margin: 4px 0 0;">{{ count($products) }} items found • Updated every hour</p>
         </div>
 
-        <!-- Sort Filter -->
-        <div style="display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 12px; font-weight: 700; color: #666;">SORT BY:</span>
-            <select onchange="location = this.value;" style="padding: 7px 14px; border: 1px solid #ccc; font-family: inherit; font-size: 12px; font-weight: 700; outline: none; cursor: pointer; background: #fff;">
-                <option value="{{ request()->fullUrlWithQuery(['sort' => 'recommend']) }}" {{ $sort === 'recommend' ? 'selected' : '' }}>Most Recommended</option>
-                <option value="{{ request()->fullUrlWithQuery(['sort' => 'price_asc']) }}" {{ $sort === 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
-                <option value="{{ request()->fullUrlWithQuery(['sort' => 'price_desc']) }}" {{ $sort === 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
-                <option value="{{ request()->fullUrlWithQuery(['sort' => 'rating']) }}" {{ $sort === 'rating' ? 'selected' : '' }}>Customer Rating</option>
-            </select>
+        <!-- Mobile Filter Toggle + Sort Filter -->
+        <div class="cat-header-controls">
+            <button type="button" class="cat-mobile-filter-btn" onclick="toggleCatFilters()">
+                <i class="fa-solid fa-sliders"></i> Filters
+            </button>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="cat-sort-label" style="font-size: 12px; font-weight: 700; color: #666;">SORT BY:</span>
+                <select onchange="location = this.value;" style="padding: 7px 12px; border: 1px solid #ccc; font-family: inherit; font-size: 12px; font-weight: 700; outline: none; cursor: pointer; background: #fff; max-width: 100%;">
+                    <option value="{{ request()->fullUrlWithQuery(['sort' => 'recommend']) }}" {{ $sort === 'recommend' ? 'selected' : '' }}>Most Recommended</option>
+                    <option value="{{ request()->fullUrlWithQuery(['sort' => 'price_asc']) }}" {{ $sort === 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
+                    <option value="{{ request()->fullUrlWithQuery(['sort' => 'price_desc']) }}" {{ $sort === 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
+                    <option value="{{ request()->fullUrlWithQuery(['sort' => 'rating']) }}" {{ $sort === 'rating' ? 'selected' : '' }}>Customer Rating</option>
+                </select>
+            </div>
         </div>
     </div>
 
     <!-- Category Content Grid with Sidebar -->
-    <div style="display: grid; grid-template-columns: 240px 1fr; gap: 32px;">
+    <div class="cat-layout-grid">
         <!-- Left Filter Sidebar -->
-        <aside style="font-size: 12px;">
+        <aside id="catFilterSidebar" class="cat-filter-sidebar">
             <!-- Categories Accordion -->
             <div style="margin-bottom: 24px;">
                 <h4 style="font-size: 13px; font-weight: 800; text-transform: uppercase; margin-bottom: 12px; border-bottom: 1px solid #eee; padding-bottom: 6px;">Category</h4>
@@ -176,7 +181,7 @@
                     <a href="{{ route('frontend.category', 'all') }}" class="shein-btn-primary" style="display: inline-block; margin-top: 16px; padding: 10px 24px;">VIEW ALL ITEMS</a>
                 </div>
             @else
-                <div class="shein-product-grid" style="grid-template-columns: repeat(4, 1fr);">
+                <div class="shein-product-grid cat-product-grid">
                     @foreach($products as $prod)
                         <div class="product-card">
                             <div class="product-image-box">
@@ -252,4 +257,73 @@
         </div>
     </div>
 </div>
+
+@push('styles')
+<style>
+    .cat-page-container { padding-top: 20px; padding-bottom: 70px; }
+    .cat-breadcrumb { font-size: 11px; color: #767676; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+    .cat-header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 12px;
+        border-bottom: 1px solid var(--shein-border);
+        padding-bottom: 16px;
+        margin-bottom: 24px;
+    }
+    .cat-page-title { font-size: 26px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; margin: 0; }
+    .cat-header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .cat-mobile-filter-btn {
+        display: none;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border: 1px solid #222;
+        background: #fff;
+        color: #111;
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        border-radius: 2px;
+        cursor: pointer;
+    }
+    .cat-layout-grid { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; align-items: start; }
+    .cat-filter-sidebar { font-size: 12px; min-width: 0; }
+    .cat-product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    @media (max-width: 1100px) {
+        .cat-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 900px) {
+        .cat-layout-grid { grid-template-columns: 1fr; gap: 16px; }
+        .cat-mobile-filter-btn { display: inline-flex; }
+        .cat-filter-sidebar {
+            display: none;
+            background: #fafafa;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            padding: 16px;
+        }
+        .cat-filter-sidebar.open { display: block; }
+        .cat-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+        .cat-page-container { padding-top: 12px; padding-bottom: 50px; }
+        .cat-page-title { font-size: 20px; }
+        .cat-header-controls { width: 100%; justify-content: space-between; }
+        .cat-sort-label { display: none; }
+        .cat-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    }
+</style>
+@endpush
+
+@push('scripts')
+<script>
+    function toggleCatFilters() {
+        const sb = document.getElementById('catFilterSidebar');
+        if (sb) sb.classList.toggle('open');
+    }
+</script>
+@endpush
 @endsection

@@ -38,6 +38,12 @@
             --shein-font: 'Jost', 'Mulish', -apple-system, system-ui, 'Helvetica Neue', Arial, sans-serif;
         }
 
+        html {
+            overflow-x: hidden;
+            overflow-x: clip;
+            max-width: 100%;
+        }
+
         body {
             font-family: var(--shein-font) !important;
             color: var(--shein-text);
@@ -47,8 +53,12 @@
             font-size: 13px;
             line-height: 1.4;
             overflow-x: hidden;
+            overflow-x: clip;
+            max-width: 100%;
             -webkit-font-smoothing: antialiased;
         }
+
+        *, *::before, *::after { box-sizing: border-box; }
 
         a { color: inherit; text-decoration: none; }
         a:hover { color: var(--shein-red); text-decoration: none; }
@@ -847,16 +857,37 @@
         .mobile-tab-item.active { color: #000000; }
         .mobile-tab-item i { font-size: 18px; margin-bottom: 2px; }
 
+        .trust-badges-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        .trust-badge-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
         @media (max-width: 900px) {
             .shein-top-ticker .ticker-center, .shein-top-ticker .ticker-right-tools { display: none; }
             .shein-channels-strip, .shein-subnav-strip { display: none; }
             .shein-mobile-bar { display: flex; }
-            body { padding-bottom: 56px; }
-            .quick-modal-inner { grid-template-columns: 1fr; }
+            body { padding-bottom: 58px; }
+            .quick-modal-inner { grid-template-columns: 1fr; width: 94vw; max-width: 94vw; }
+            .quick-modal-inner img#qModalImg { height: 240px !important; object-fit: contain !important; }
+            .trust-badges-grid { grid-template-columns: repeat(2, 1fr); gap: 16px 12px; }
+            .shein-toast-box { max-width: 90vw; text-align: center; bottom: 72px; font-size: 12px; padding: 10px 16px; }
         }
 
         @media (max-width: 640px) {
             .shein-card-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; }
+            .shein-container, .shein-wrap { padding-left: 12px; padding-right: 12px; }
+            .trust-badges-grid { grid-template-columns: repeat(2, 1fr); gap: 14px 10px; }
+            .trust-badge-item { gap: 10px; }
+            .trust-badge-item i { font-size: 20px !important; flex-shrink: 0; }
+            .shein-cart-drawer { width: 100%; max-width: 100vw; }
+            .mobile-tab-item { flex: 1; }
         }
     </style>
     @stack('styles')
@@ -872,31 +903,31 @@
     </main>
 
     <!-- 5. TRUST & SERVICE BADGES -->
-    <section style="background:#ffffff; border-top:1px solid #eee; border-bottom:1px solid #eee; padding:28px 0;">
+    <section style="background:#ffffff; border-top:1px solid #eee; border-bottom:1px solid #eee; padding:24px 0;">
         <div class="shein-wrap">
-            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:20px;">
-                <div style="display:flex; align-items:center; gap:14px;">
+            <div class="trust-badges-grid">
+                <div class="trust-badge-item">
                     <i class="fa-solid fa-truck-fast" style="font-size:26px; color:#000;"></i>
                     <div>
                         <div style="font-size:12px; font-weight:800; text-transform:uppercase;">FREE SHIPPING</div>
                         <div style="font-size:11px; color:#666;">On all orders over {{ currency_symbol() }} 2,000</div>
                     </div>
                 </div>
-                <div style="display:flex; align-items:center; gap:14px;">
+                <div class="trust-badge-item">
                     <i class="fa-solid fa-rotate-left" style="font-size:26px; color:#000;"></i>
                     <div>
                         <div style="font-size:12px; font-weight:800; text-transform:uppercase;">7-DAY RETURN</div>
                         <div style="font-size:11px; color:#666;">Hassle-free online returns</div>
                     </div>
                 </div>
-                <div style="display:flex; align-items:center; gap:14px;">
+                <div class="trust-badge-item">
                     <i class="fa-solid fa-money-bill-wave" style="font-size:26px; color:#000;"></i>
                     <div>
                         <div style="font-size:12px; font-weight:800; text-transform:uppercase;">CASH ON DELIVERY</div>
                         <div style="font-size:11px; color:#666;">Doorstep payment available</div>
                     </div>
                 </div>
-                <div style="display:flex; align-items:center; gap:14px;">
+                <div class="trust-badge-item">
                     <i class="fa-solid fa-shield-halved" style="font-size:26px; color:#000;"></i>
                     <div>
                         <div style="font-size:12px; font-weight:800; text-transform:uppercase;">100% SECURE CHECKOUT</div>
@@ -1030,10 +1061,12 @@
             <i class="fa-regular fa-heart"></i>
             <span>Wishlist</span>
         </a>
-        <div class="mobile-tab-item" onclick="openCartDrawer()">
-            <i class="fa-solid fa-bag-shopping"></i>
+        <div class="mobile-tab-item" onclick="openCartDrawer()" style="cursor:pointer;">
+            <span style="position:relative; display:inline-flex; align-items:center; justify-content:center;">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span class="shein-badge-num" id="mobileCartNum" style="position:absolute; top:-4px; right:-9px; font-size:9px; min-width:15px; height:15px; padding:0 3px; border-radius:50%; background:#FA2C19; color:#fff; display:flex; align-items:center; justify-content:center;">0</span>
+            </span>
             <span>Bag</span>
-            <span class="shein-badge-num" id="mobileCartNum" style="position:absolute; top:-2px; right:14px; font-size:9px; width:15px; height:15px;">0</span>
         </div>
         <a href="{{ route('frontend.login') }}" class="mobile-tab-item">
             <i class="fa-regular fa-user"></i>

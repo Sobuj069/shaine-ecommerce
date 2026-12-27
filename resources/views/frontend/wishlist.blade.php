@@ -12,15 +12,15 @@
     </div>
 
     <!-- Wishlist Header -->
-    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #222; padding-bottom: 16px; margin-bottom: 28px;">
+    <div class="wish-header-row">
         <div>
-            <h1 style="font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; margin: 0;">
+            <h1 class="wish-page-title">
                 MY WISHLIST (<span id="wishlistPageCount">0</span>)
             </h1>
             <p style="font-size: 12px; color: #767676; margin: 4px 0 0 0;">Save your favorite fashion items and get notified when prices drop.</p>
         </div>
-        <div style="display: flex; gap: 12px;">
-            <button type="button" class="shein-btn-primary" style="padding: 10px 20px;" onclick="moveAllWishlistToBag()">
+        <div class="wish-header-actions">
+            <button type="button" class="shein-btn-primary" style="padding: 10px 18px;" onclick="moveAllWishlistToBag()">
                 <i class="fa-solid fa-bag-shopping"></i> MOVE ALL TO BAG
             </button>
             <button type="button" onclick="clearFullWishlist()" style="font-size: 12px; color: #888; text-decoration: underline;">
@@ -180,6 +180,19 @@
     </div>
 </div>
 @endsection
+
+@push('styles')
+<style>
+    .wish-header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; border-bottom: 2px solid #222; padding-bottom: 16px; margin-bottom: 24px; }
+    .wish-page-title { font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; margin: 0; }
+    .wish-header-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    @media (max-width: 640px) {
+        .wish-page-title { font-size: 18px; }
+        .wish-header-actions { width: 100%; justify-content: space-between; }
+        .wish-header-actions .shein-btn-primary { flex: 1; padding: 10px 12px; font-size: 11px; }
+    }
+</style>
+@endpush
 
 @push('scripts')
 <script>

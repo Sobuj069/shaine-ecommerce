@@ -3,45 +3,45 @@
 @section('title', 'Order Confirmation | ' . (get_setting('com_name') ?: 'FAST IT'))
 
 @section('content')
-<div class="shein-container" style="max-width: 1040px; margin: 0 auto; padding: 36px 20px 80px;">
+<div class="shein-container oc-container">
     
     <!-- Step Indicator (All Steps Completed) -->
-    <div style="display: flex; justify-content: center; align-items: center; gap: 20px; margin-bottom: 36px; font-size: 13px;">
-        <div style="display: flex; align-items: center; gap: 8px; color: #888888;">
-            <span style="width: 22px; height: 22px; border-radius: 50%; background: #222222; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;">✓</span>
-            <span style="font-weight: 600;">1. Shopping Bag</span>
+    <div class="oc-steps-bar">
+        <div class="oc-step-item" style="color: #888888;">
+            <span class="oc-step-num" style="background: #222222; color: #ffffff;">✓</span>
+            <span style="font-weight: 600;">1. Bag</span>
         </div>
-        <div style="width: 40px; height: 1px; background: #000000;"></div>
-        <div style="display: flex; align-items: center; gap: 8px; color: #888888;">
-            <span style="width: 22px; height: 22px; border-radius: 50%; background: #222222; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;">✓</span>
-            <span style="font-weight: 600;">2. Place Order</span>
+        <div class="oc-step-line"></div>
+        <div class="oc-step-item" style="color: #888888;">
+            <span class="oc-step-num" style="background: #222222; color: #ffffff;">✓</span>
+            <span style="font-weight: 600;">2. Order</span>
         </div>
-        <div style="width: 40px; height: 1px; background: #000000;"></div>
-        <div style="display: flex; align-items: center; gap: 8px; color: #00A65A; font-weight: 800;">
-            <span style="width: 22px; height: 22px; border-radius: 50%; background: #00A65A; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 11px;">✓</span>
-            <span>3. Order Confirmed</span>
+        <div class="oc-step-line"></div>
+        <div class="oc-step-item" style="color: #00A65A; font-weight: 800;">
+            <span class="oc-step-num" style="background: #00A65A; color: #ffffff;">✓</span>
+            <span>3. Confirmed</span>
         </div>
     </div>
 
     <!-- 1. BIG SUCCESS HEADER BANNER -->
-    <div style="background: #ffffff; border: 1px solid #e5e5e5; border-radius: 6px; padding: 40px 30px; text-align: center; margin-bottom: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.04);">
-        <div style="width: 68px; height: 68px; border-radius: 50%; background: #E8F5E9; color: #2E7D32; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; font-size: 32px;">
+    <div class="oc-hero-banner">
+        <div style="width: 64px; height: 64px; border-radius: 50%; background: #E8F5E9; color: #2E7D32; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 30px;">
             <i class="fa-solid fa-check"></i>
         </div>
-        <h1 style="font-size: 26px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; color: #222222; margin: 0 0 10px;">
+        <h1 class="oc-hero-title">
             ORDER PLACED SUCCESSFULLY!
         </h1>
-        <p style="font-size: 14px; color: #666666; max-width: 600px; margin: 0 auto 18px; line-height: 1.5;">
+        <p style="font-size: 13.5px; color: #666666; max-width: 600px; margin: 0 auto 16px; line-height: 1.5;">
             Thank you for shopping with <strong>{{ get_setting('com_name') ?: 'FAST IT' }}</strong>. We have received your order and our logistics center is currently packing your items.
         </p>
-        <div style="display: inline-flex; align-items: center; gap: 8px; background: #F6F6F6; padding: 8px 18px; border-radius: 20px; font-size: 12px; color: #444;">
+        <div style="display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 6px 8px; background: #F6F6F6; padding: 8px 14px; border-radius: 20px; font-size: 12px; color: #444; word-break: break-word; max-width: 100%;">
             <i class="fa-regular fa-envelope" style="color: #FA2C19;"></i>
             <span>Order confirmation details have been sent to <strong>{{ $order['email'] ?? (get_setting('com_email') ?: 'customer@fastit.com') }}</strong></span>
         </div>
     </div>
 
     <!-- 2. ORDER DETAILS & META SUMMARY CARD -->
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 28px;">
+    <div class="oc-meta-grid">
         
         <!-- Order Meta Details -->
         <div style="background: #ffffff; border: 1px solid #e5e5e5; border-radius: 4px; padding: 22px;">
@@ -143,7 +143,7 @@
 
         <!-- Financial Price Breakdown Card -->
         <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #eee; display: flex; justify-content: flex-end;">
-            <div style="width: 320px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #555;">
+            <div style="width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #555;">
                 <div style="display: flex; justify-content: space-between;">
                     <span>Retail Price Subtotal:</span>
                     <span style="font-weight: 700; color: #222;">{{ currency_symbol() }} {{ number_format($order['subtotal'] ?? 0, 2) }}</span>
@@ -186,7 +186,7 @@
         <h3 style="font-size: 16px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; text-align: center; margin-bottom: 24px;">
             YOU MIGHT ALSO LIKE
         </h3>
-        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+        <div class="oc-rec-grid">
             @foreach($recommendedProducts as $prod)
                 <div class="product-card" style="cursor: pointer;" onclick="window.location='{{ route('frontend.product', $prod['id'] ?? 101) }}'">
                     <div style="position: relative; padding-bottom: 133%; overflow: hidden; background: #f7f7f7; border-radius: 2px;">
@@ -207,4 +207,28 @@
     @endif
 
 </div>
+
+@push('styles')
+<style>
+    .oc-container { max-width: 1040px; margin: 0 auto; padding: 32px 20px 80px; }
+    .oc-steps-bar { display: flex; justify-content: center; align-items: center; gap: 14px; margin-bottom: 30px; font-size: 13px; flex-wrap: wrap; }
+    .oc-step-item { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .oc-step-num { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+    .oc-step-line { width: 32px; height: 1px; background: #000; }
+    .oc-hero-banner { background: #fff; border: 1px solid #e5e5e5; border-radius: 6px; padding: 36px 24px; text-align: center; margin-bottom: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
+    .oc-hero-title { font-size: 26px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; color: #222; margin: 0 0 10px; }
+    .oc-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 26px; }
+    .oc-rec-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+
+    @media (max-width: 768px) {
+        .oc-container { padding: 18px 12px 56px; }
+        .oc-steps-bar { gap: 8px; font-size: 11.5px; margin-bottom: 20px; }
+        .oc-step-line { width: 14px; }
+        .oc-hero-banner { padding: 26px 14px; }
+        .oc-hero-title { font-size: 20px; }
+        .oc-meta-grid { grid-template-columns: 1fr; gap: 14px; }
+        .oc-rec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    }
+</style>
+@endpush
 @endsection

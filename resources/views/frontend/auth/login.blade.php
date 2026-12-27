@@ -3,11 +3,11 @@
 @section('title', 'Sign In or Register | ' . (get_setting('com_name') ?: 'FAST IT'))
 
 @section('content')
-<div style="background: #F7F7F7; min-height: 80vh; padding: 40px 16px 80px;">
+<div class="auth-page-wrap">
     <!-- Top Welcome Gift Banner -->
-    <div class="shein-container" style="max-width: 520px; margin-bottom: 20px;">
-        <div style="background: #FFF0ED; border: 1px dashed #FA2C19; padding: 14px 20px; border-radius: 4px; display: flex; align-items: center; gap: 14px;">
-            <div style="font-size: 28px;">🎁</div>
+    <div style="max-width: 520px; width: 100%; margin: 0 auto 18px;">
+        <div style="background: #FFF0ED; border: 1px dashed #FA2C19; padding: 12px 16px; border-radius: 4px; display: flex; align-items: center; gap: 12px;">
+            <div style="font-size: 24px; flex-shrink: 0;">🎁</div>
             <div>
                 <div style="font-size: 13px; font-weight: 800; color: #FA2C19; text-transform: uppercase;">NEW USER WELCOME GIFT</div>
                 <div style="font-size: 11px; color: #555;">Get <strong>{{ currency_symbol() }} 150 OFF</strong> voucher + <strong>FREE SHIPPING</strong> on your first order!</div>
@@ -16,7 +16,7 @@
     </div>
 
     <!-- Centered Auth Card -->
-    <div style="max-width: 520px; margin: 0 auto; background: #ffffff; border: 1px solid #eeeeee; border-radius: 4px; padding: 36px 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+    <div class="auth-card">
         <!-- Tabs Header -->
         <div style="display: flex; border-bottom: 2px solid #f2f2f2; margin-bottom: 28px;">
             <button type="button" id="tabBtnSignIn" onclick="switchAuthTab('signin')" style="flex: 1; padding: 12px 0; font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #000; margin-bottom: -2px; color: #000;">
@@ -91,7 +91,7 @@
         </div>
 
         <!-- Social Buttons -->
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px;">
+        <div class="auth-social-grid">
             <button type="button" onclick="showToast('Connecting to Google SSO...')" style="height: 40px; border: 1px solid #ddd; border-radius: 2px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; font-weight: 700; background: #fff; cursor: pointer;">
                 <i class="fa-brands fa-google" style="color: #EA4335; font-size: 16px;"></i> Google
             </button>
@@ -113,6 +113,20 @@
     </div>
 </div>
 @endsection
+
+@push('styles')
+<style>
+    .auth-page-wrap { background: #F7F7F7; min-height: 80vh; padding: 36px 14px 70px; }
+    .auth-card { max-width: 520px; width: 100%; margin: 0 auto; background: #ffffff; border: 1px solid #eeeeee; border-radius: 4px; padding: 36px 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); box-sizing: border-box; }
+    .auth-social-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+    @media (max-width: 480px) {
+        .auth-page-wrap { padding: 20px 12px 54px; }
+        .auth-card { padding: 24px 18px; }
+        .auth-social-grid { gap: 8px; }
+        .auth-social-grid button { font-size: 11px !important; gap: 5px !important; padding: 0 4px; }
+    }
+</style>
+@endpush
 
 @push('scripts')
 <script>

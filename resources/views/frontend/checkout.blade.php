@@ -3,30 +3,30 @@
 @section('title', 'Secure Checkout | ' . (get_setting('com_name') ?: 'FAST IT'))
 
 @section('content')
-<div class="shein-container" style="max-width: 1240px; margin: 0 auto; padding: 24px 20px 80px;">
+<div class="shein-container co-container">
     
     <!-- Top Step Breadcrumbs Indicator -->
-    <div style="display: flex; justify-content: center; align-items: center; gap: 20px; margin-bottom: 32px; font-size: 13px;">
-        <a href="{{ route('frontend.cart') }}" style="display: flex; align-items: center; gap: 8px; color: #888888; text-decoration: none;">
-            <span style="width: 22px; height: 22px; border-radius: 50%; background: #222222; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;">✓</span>
-            <span style="font-weight: 600;">1. Shopping Bag</span>
+    <div class="co-steps-bar">
+        <a href="{{ route('frontend.cart') }}" class="co-step-item" style="color: #888888; text-decoration: none;">
+            <span class="co-step-num" style="background: #222222; color: #ffffff;">✓</span>
+            <span style="font-weight: 600;">1. Bag</span>
         </a>
-        <div style="width: 40px; height: 1px; background: #000000;"></div>
-        <div style="display: flex; align-items: center; gap: 8px; color: #000000; font-weight: 800;">
-            <span style="width: 22px; height: 22px; border-radius: 50%; background: #000000; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 11px;">2</span>
+        <div class="co-step-line" style="background: #000000;"></div>
+        <div class="co-step-item" style="color: #000000; font-weight: 800;">
+            <span class="co-step-num" style="background: #000000; color: #ffffff;">2</span>
             <span>2. Place Order</span>
         </div>
-        <div style="width: 40px; height: 1px; background: #e0e0e0;"></div>
-        <div style="display: flex; align-items: center; gap: 8px; color: #aaaaaa;">
-            <span style="width: 22px; height: 22px; border-radius: 50%; background: #f0f0f0; color: #aaaaaa; display: flex; align-items: center; justify-content: center; font-size: 11px;">3</span>
-            <span>3. Order Confirmation</span>
+        <div class="co-step-line" style="background: #e0e0e0;"></div>
+        <div class="co-step-item" style="color: #aaaaaa;">
+            <span class="co-step-num" style="background: #f0f0f0; color: #aaaaaa;">3</span>
+            <span>3. Confirmed</span>
         </div>
     </div>
 
     <!-- Free Shipping Alert Banner -->
-    <div style="background: #FFF7F5; border: 1px solid #FFE4DE; padding: 12px 20px; border-radius: 4px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
+    <div class="co-alert-banner">
         <div style="font-size: 12px; font-weight: 700; color: #FA2C19; display: flex; align-items: center; gap: 8px;">
-            <i class="fa-solid fa-truck-fast"></i>
+            <i class="fa-solid fa-truck-fast" style="flex-shrink: 0;"></i>
             <span>{{ strtoupper(get_setting('com_name') ?: 'FAST IT') }}: FREE STANDARD SHIPPING ON ORDERS OVER {{ currency_symbol() }} 2,000!</span>
         </div>
         <span style="font-size: 11px; color: #666;">7-Day Easy Returns • Cash On Delivery Available</span>
@@ -41,14 +41,14 @@
         <input type="hidden" name="shipping_fee" id="inputShippingFee" value="0">
         <input type="hidden" name="order_total" id="inputOrderTotal" value="0">
 
-        <div style="display: grid; grid-template-columns: 1fr 400px; gap: 36px; align-items: start;">
+        <div class="co-main-grid">
             
             <!-- LEFT COLUMN: ADDRESS, SHIPPING & PAYMENT -->
-            <div style="display: flex; flex-direction: column; gap: 28px;">
+            <div style="display: flex; flex-direction: column; gap: 22px; min-width: 0;">
                 
                 <!-- 1. SHIPPING ADDRESS SECTION -->
-                <div style="background: #ffffff; border: 1px solid #e5e5e5; border-radius: 4px; padding: 24px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid #eeeeee; padding-bottom: 12px;">
+                <div class="co-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; border-bottom: 1px solid #eeeeee; padding-bottom: 12px;">
                         <h2 style="font-size: 15px; font-weight: 800; text-transform: uppercase; margin: 0; display: flex; align-items: center; gap: 8px;">
                             <i class="fa-solid fa-location-dot" style="color: #000000;"></i>
                             <span>1. Shipping Address</span>
@@ -56,7 +56,7 @@
                         <span style="font-size: 11px; color: #888888;">Ship to: 🇧🇩 Bangladesh</span>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                    <div class="co-grid-2" style="margin-bottom: 16px;">
                         <div>
                             <label style="display: block; font-size: 12px; font-weight: 700; color: #222; margin-bottom: 6px;">First Name *</label>
                             <input type="text" name="first_name" required value="" placeholder="e.g. Rahim" style="width: 100%; height: 40px; border: 1px solid #d5d5d5; border-radius: 2px; padding: 0 12px; font-size: 13px; font-family: inherit; outline: none; box-sizing: border-box;">
@@ -67,12 +67,12 @@
                         </div>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                    <div class="co-grid-2" style="margin-bottom: 16px;">
                         <div>
                             <label style="display: block; font-size: 12px; font-weight: 700; color: #222; margin-bottom: 6px;">Phone Number (+880) *</label>
                             <div style="display: flex;">
-                                <span style="height: 40px; background: #f5f5f5; border: 1px solid #d5d5d5; border-right: none; display: flex; align-items: center; padding: 0 10px; font-size: 12px; font-weight: 700; color: #444;">+880</span>
-                                <input type="tel" name="phone" required value="" placeholder="17XXXXXXXX" style="flex: 1; height: 40px; border: 1px solid #d5d5d5; border-radius: 0 2px 2px 0; padding: 0 12px; font-size: 13px; font-family: inherit; outline: none; box-sizing: border-box;">
+                                <span style="height: 40px; background: #f5f5f5; border: 1px solid #d5d5d5; border-right: none; display: flex; align-items: center; padding: 0 10px; font-size: 12px; font-weight: 700; color: #444; flex-shrink: 0;">+880</span>
+                                <input type="tel" name="phone" required value="" placeholder="17XXXXXXXX" style="flex: 1; min-width: 0; height: 40px; border: 1px solid #d5d5d5; border-radius: 0 2px 2px 0; padding: 0 12px; font-size: 13px; font-family: inherit; outline: none; box-sizing: border-box;">
                             </div>
                         </div>
                         <div>
@@ -86,7 +86,7 @@
                         <input type="text" name="address" required value="" placeholder="House #, Road #, Area / Thana" style="width: 100%; height: 40px; border: 1px solid #d5d5d5; border-radius: 2px; padding: 0 12px; font-size: 13px; font-family: inherit; outline: none; box-sizing: border-box;">
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                    <div class="co-grid-3" style="margin-bottom: 16px;">
                         <div>
                             <label style="display: block; font-size: 12px; font-weight: 700; color: #222; margin-bottom: 6px;">Division *</label>
                             <select name="state" required style="width: 100%; height: 40px; border: 1px solid #d5d5d5; border-radius: 2px; padding: 0 8px; font-size: 12px; font-family: inherit; outline: none; background: #fff; box-sizing: border-box;">
@@ -117,7 +117,7 @@
                 </div>
 
                 <!-- 2. SHIPPING METHOD SECTION -->
-                <div style="background: #ffffff; border: 1px solid #e5e5e5; border-radius: 4px; padding: 24px;">
+                <div class="co-card">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid #eeeeee; padding-bottom: 12px;">
                         <h2 style="font-size: 15px; font-weight: 800; text-transform: uppercase; margin: 0; display: flex; align-items: center; gap: 8px;">
                             <i class="fa-solid fa-truck" style="color: #000000;"></i>
@@ -130,9 +130,9 @@
                         <label style="display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 2px solid #000000; border-radius: 4px; cursor: pointer; background: #fafafa;">
                             <input type="radio" name="shipping_method" value="Inside Dhaka (1-2 Business Days)" checked onchange="updateShippingOption(60)" style="margin-top: 3px; accent-color: #000000;">
                             <div style="flex: 1;">
-                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px;">
                                     <span style="font-size: 13px; font-weight: 800; color: #000;">Inside Dhaka Delivery</span>
-                                    <span style="font-size: 13px; font-weight: 800; color: #FA2C19;" id="shippingOptLabel">{{ currency_symbol() }} 60.00 (Free > {{ currency_symbol() }} 2,000)</span>
+                                    <span style="font-size: 12.5px; font-weight: 800; color: #FA2C19;" id="shippingOptLabel">{{ currency_symbol() }} 60.00 (Free > {{ currency_symbol() }} 2,000)</span>
                                 </div>
                                 <div style="font-size: 12px; color: #666; margin-top: 4px;">Estimated Delivery: {{ now()->addDays(1)->format('d M') }} - {{ now()->addDays(2)->format('d M Y') }}</div>
                                 <div style="font-size: 11px; color: #00A65A; font-weight: 600; margin-top: 2px;">✓ Delivered directly to your door with real-time SMS tracking</div>
@@ -154,8 +154,8 @@
                 </div>
 
                 <!-- 3. PAYMENT METHOD SECTION -->
-                <div style="background: #ffffff; border: 1px solid #e5e5e5; border-radius: 4px; padding: 24px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid #eeeeee; padding-bottom: 12px;">
+                <div class="co-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; border-bottom: 1px solid #eeeeee; padding-bottom: 12px;">
                         <h2 style="font-size: 15px; font-weight: 800; text-transform: uppercase; margin: 0; display: flex; align-items: center; gap: 8px;">
                             <i class="fa-solid fa-credit-card" style="color: #000000;"></i>
                             <span>3. Payment Method</span>
@@ -234,7 +234,7 @@
             </div>
 
             <!-- RIGHT COLUMN: STICKY ORDER SUMMARY -->
-            <div style="position: sticky; top: 90px; background: #ffffff; border: 1px solid #e5e5e5; border-radius: 4px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+            <div class="co-summary-card">
                 <h3 style="font-size: 16px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 18px; border-bottom: 2px solid #222; padding-bottom: 12px;">
                     ORDER SUMMARY
                 </h3>
@@ -312,6 +312,35 @@
 
 </div>
 @endsection
+
+@push('styles')
+<style>
+    .co-container { max-width: 1240px; margin: 0 auto; padding: 24px 20px 80px; }
+    .co-steps-bar { display: flex; justify-content: center; align-items: center; gap: 14px; margin-bottom: 28px; font-size: 13px; flex-wrap: wrap; }
+    .co-step-item { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .co-step-num { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+    .co-step-line { width: 32px; height: 1px; }
+    .co-alert-banner { background: #FFF7F5; border: 1px solid #FFE4DE; padding: 12px 18px; border-radius: 4px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+    .co-main-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 36px; align-items: start; }
+    .co-card { background: #fff; border: 1px solid #e5e5e5; border-radius: 4px; padding: 24px; min-width: 0; }
+    .co-summary-card { position: sticky; top: 90px; background: #fff; border: 1px solid #e5e5e5; border-radius: 4px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); min-width: 0; }
+    .co-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .co-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+    @media (max-width: 900px) {
+        .co-main-grid { grid-template-columns: 1fr; gap: 22px; }
+        .co-summary-card { position: static; padding: 18px; }
+    }
+    @media (max-width: 640px) {
+        .co-container { padding: 14px 12px 56px; }
+        .co-steps-bar { gap: 8px; font-size: 11.5px; margin-bottom: 18px; }
+        .co-step-line { width: 14px; }
+        .co-step-num { width: 20px; height: 20px; font-size: 10px; }
+        .co-card { padding: 16px 14px; }
+        .co-grid-2, .co-grid-3 { grid-template-columns: 1fr; gap: 12px; }
+    }
+</style>
+@endpush
 
 @push('scripts')
 <script>

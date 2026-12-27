@@ -59,17 +59,17 @@
 <!-- ==========================================
      OFFICIAL FOOTER
      ========================================== -->
-<footer class="shein-official-footer" style="background: #ffffff; padding: 48px 0 32px; border-top: 1px solid #eeeeee; font-family: var(--shein-font), -apple-system, sans-serif; position: relative;">
-    <div class="shein-wrap" style="max-width: 1440px; margin: 0 auto; padding: 0 24px;">
+<footer class="shein-official-footer ftr-root">
+    <div class="shein-wrap ftr-wrap">
         
         <!-- MAIN FOOTER TOP ROW (LEFT 3 COLUMNS + RIGHT FORMS & SOCIALS) -->
-        <div style="display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap;">
+        <div class="ftr-top-row">
             
             <!-- LEFT 3 COLUMNS: NAVIGATION LINKS -->
-            <div style="display: flex; gap: 75px; flex-wrap: wrap;">
+            <div class="ftr-links-cols">
                 
                 <!-- 1. COMPANY INFO -->
-                <div style="min-width: 140px;">
+                <div class="ftr-link-col">
                     <h4 style="font-size: 13px; font-weight: 800; color: #000000; text-transform: uppercase; margin: 0 0 16px; letter-spacing: 0.3px;">COMPANY INFO</h4>
                     <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; color: #333333; line-height: 2.15;">
                         @if($companyPages && $companyPages->count())
@@ -85,7 +85,7 @@
                 </div>
 
                 <!-- 2. HELP & SUPPORT -->
-                <div style="min-width: 140px;">
+                <div class="ftr-link-col">
                     <h4 style="font-size: 13px; font-weight: 800; color: #000000; text-transform: uppercase; margin: 0 0 16px; letter-spacing: 0.3px;">HELP & SUPPORT</h4>
                     <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; color: #333333; line-height: 2.15;">
                         @if($helpPages && $helpPages->count())
@@ -101,7 +101,7 @@
                 </div>
 
                 <!-- 3. CUSTOMER CARE -->
-                <div style="min-width: 140px;">
+                <div class="ftr-link-col">
                     <h4 style="font-size: 13px; font-weight: 800; color: #000000; text-transform: uppercase; margin: 0 0 16px; letter-spacing: 0.3px;">CUSTOMER CARE</h4>
                     <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; color: #333333; line-height: 2.15;">
                         @if($carePages && $carePages->count())
@@ -119,7 +119,7 @@
             </div>
 
             <!-- RIGHT SECTION: SOCIALS, APP, NEWSLETTER, PAYMENTS -->
-            <div style="flex: 1; min-width: 320px; max-width: 580px;">
+            <div class="ftr-right-col">
                 
                 <!-- TOP ROW: FIND US ON & APP -->
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; flex-wrap: wrap; gap: 20px;">
@@ -159,29 +159,29 @@
                     <h4 style="font-size: 13px; font-weight: 800; color: #000000; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.3px;">SIGN UP FOR {{ strtoupper(get_setting('com_name') ?: 'FAST IT') }} STYLE NEWS</h4>
                     
                     <!-- Form 1: Email Address -->
-                    <form onsubmit="event.preventDefault(); showToast('Thank you for subscribing to {{ get_setting('com_name') ?: 'FAST IT' }} Style News!'); this.reset();" style="display: flex; height: 38px; margin-bottom: 10px; width: 100%;">
-                        <input type="email" placeholder="Your Email Address" required style="flex: 1; height: 100%; border: 1px solid #e0e0e0; border-right: none; padding: 0 14px; font-size: 13px; font-family: inherit; color: #222222; outline: none; background: #ffffff;">
-                        <button type="submit" style="width: 125px; height: 100%; background: #000000; color: #ffffff; font-weight: 800; font-size: 13px; border: none; cursor: pointer; text-transform: capitalize; letter-spacing: 0.2px; transition: background 0.2s;" onmouseover="this.style.background='#222'" onmouseout="this.style.background='#000'">Subscribe</button>
+                    <form onsubmit="event.preventDefault(); showToast('Thank you for subscribing to {{ get_setting('com_name') ?: 'FAST IT' }} Style News!'); this.reset();" class="ftr-sub-form" style="margin-bottom: 10px;">
+                        <input type="email" placeholder="Your Email Address" required class="ftr-sub-input">
+                        <button type="submit" class="ftr-sub-btn" onmouseover="this.style.background='#222'" onmouseout="this.style.background='#000'">Subscribe</button>
                     </form>
 
                     <!-- Form 2: Phone number for SMS -->
-                    <form onsubmit="event.preventDefault(); showToast('Thank you for subscribing to {{ get_setting('com_name') ?: 'FAST IT' }} SMS Alerts!'); this.reset();" style="display: flex; height: 38px; margin-bottom: 10px; width: 100%;">
-                        <div style="display: flex; align-items: center; gap: 6px; padding: 0 12px; background: #ffffff; border: 1px solid #e0e0e0; border-right: none; font-size: 12px; font-weight: 600; color: #222222; cursor: pointer;">
+                    <form onsubmit="event.preventDefault(); showToast('Thank you for subscribing to {{ get_setting('com_name') ?: 'FAST IT' }} SMS Alerts!'); this.reset();" class="ftr-sub-form" style="margin-bottom: 10px;">
+                        <div class="ftr-sub-prefix">
                             <span>BD +880</span>
                             <i class="fa-solid fa-caret-down" style="font-size: 10px; color: #666666;"></i>
                         </div>
-                        <input type="tel" placeholder="Your phone number for SMS" required style="flex: 1; height: 100%; border: 1px solid #e0e0e0; border-right: none; border-left: none; padding: 0 14px; font-size: 13px; font-family: inherit; color: #222222; outline: none; background: #ffffff;">
-                        <button type="submit" style="width: 125px; height: 100%; background: #000000; color: #ffffff; font-weight: 800; font-size: 13px; border: none; cursor: pointer; text-transform: capitalize; letter-spacing: 0.2px; transition: background 0.2s;" onmouseover="this.style.background='#222'" onmouseout="this.style.background='#000'">Subscribe</button>
+                        <input type="tel" placeholder="Your phone number for SMS" required class="ftr-sub-input" style="border-left: none;">
+                        <button type="submit" class="ftr-sub-btn" onmouseover="this.style.background='#222'" onmouseout="this.style.background='#000'">Subscribe</button>
                     </form>
 
                     <!-- Form 3: WhatsApp Account -->
-                    <form onsubmit="event.preventDefault(); showToast('Thank you for subscribing to {{ get_setting('com_name') ?: 'FAST IT' }} WhatsApp Updates!'); this.reset();" style="display: flex; height: 38px; width: 100%;">
-                        <div style="display: flex; align-items: center; gap: 6px; padding: 0 12px; background: #ffffff; border: 1px solid #e0e0e0; border-right: none; font-size: 12px; font-weight: 600; color: #222222; cursor: pointer;">
+                    <form onsubmit="event.preventDefault(); showToast('Thank you for subscribing to {{ get_setting('com_name') ?: 'FAST IT' }} WhatsApp Updates!'); this.reset();" class="ftr-sub-form">
+                        <div class="ftr-sub-prefix">
                             <span>BD +880</span>
                             <i class="fa-solid fa-caret-down" style="font-size: 10px; color: #666666;"></i>
                         </div>
-                        <input type="tel" placeholder="WhatsApp Account" required style="flex: 1; height: 100%; border: 1px solid #e0e0e0; border-right: none; border-left: none; padding: 0 14px; font-size: 13px; font-family: inherit; color: #222222; outline: none; background: #ffffff;">
-                        <button type="submit" style="width: 125px; height: 100%; background: #000000; color: #ffffff; font-weight: 800; font-size: 13px; border: none; cursor: pointer; text-transform: capitalize; letter-spacing: 0.2px; transition: background 0.2s;" onmouseover="this.style.background='#222'" onmouseout="this.style.background='#000'">Subscribe</button>
+                        <input type="tel" placeholder="WhatsApp Account" required class="ftr-sub-input" style="border-left: none;">
+                        <button type="submit" class="ftr-sub-btn" onmouseover="this.style.background='#222'" onmouseout="this.style.background='#000'">Subscribe</button>
                     </form>
                 </div>
 
@@ -323,15 +323,49 @@
     </div>
 
     <!-- FLOATING RIGHT-SIDE ACTION BUTTONS (FEEDBACK & SCROLL TO TOP) -->
-    <div style="position: fixed; right: 20px; bottom: 30px; display: flex; flex-direction: column; gap: 8px; z-index: 999;">
+    <div class="ftr-floating-btns">
         <!-- Survey / Feedback Button -->
-        <button type="button" onclick="showToast('Customer Feedback Survey: We value your experience!')" title="Feedback" style="width: 40px; height: 40px; background: #ffffff; border: 1px solid #e0e0e0; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-radius: 4px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #333333; font-size: 16px; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
+        <button type="button" onclick="showToast('Customer Feedback Survey: We value your experience!')" title="Feedback" class="ftr-float-btn">
             <i class="fa-regular fa-comment-dots"></i>
         </button>
 
         <!-- Back to Top Button -->
-        <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Back to top" style="width: 40px; height: 40px; background: #ffffff; border: 1px solid #e0e0e0; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-radius: 4px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #333333; font-size: 16px; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
+        <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Back to top" class="ftr-float-btn">
             <i class="fa-solid fa-arrow-up"></i>
         </button>
     </div>
 </footer>
+
+<style>
+    .ftr-root { background: #ffffff; padding: 48px 0 32px; border-top: 1px solid #eeeeee; font-family: var(--shein-font), -apple-system, sans-serif; position: relative; }
+    .ftr-wrap { max-width: 1440px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
+    .ftr-top-row { display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap; }
+    .ftr-links-cols { display: flex; gap: 60px; flex-wrap: wrap; }
+    .ftr-link-col { min-width: 135px; }
+    .ftr-right-col { flex: 1; min-width: 0; width: 100%; max-width: 580px; }
+    .ftr-sub-form { display: flex; height: 38px; width: 100%; box-sizing: border-box; }
+    .ftr-sub-prefix { display: flex; align-items: center; gap: 5px; padding: 0 10px; background: #fff; border: 1px solid #e0e0e0; border-right: none; font-size: 12px; font-weight: 600; color: #222; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+    .ftr-sub-input { flex: 1; min-width: 0; height: 100%; border: 1px solid #e0e0e0; border-right: none; padding: 0 12px; font-size: 13px; font-family: inherit; color: #222; outline: none; background: #fff; box-sizing: border-box; }
+    .ftr-sub-btn { width: 118px; flex-shrink: 0; height: 100%; background: #000; color: #fff; font-weight: 800; font-size: 12.5px; border: none; cursor: pointer; text-transform: capitalize; letter-spacing: 0.2px; transition: background 0.2s; }
+    .ftr-floating-btns { position: fixed; right: 16px; bottom: 28px; display: flex; flex-direction: column; gap: 8px; z-index: 999; }
+    .ftr-float-btn { width: 40px; height: 40px; background: #fff; border: 1px solid #e0e0e0; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-radius: 4px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #333; font-size: 16px; transition: transform 0.2s; }
+    .ftr-float-btn:hover { transform: scale(1.08); }
+
+    @media (max-width: 900px) {
+        .ftr-root { padding: 32px 0 24px; }
+        .ftr-wrap { padding: 0 14px; }
+        .ftr-top-row { flex-direction: column; gap: 28px; }
+        .ftr-links-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; width: 100%; }
+        .ftr-link-col { min-width: 0; }
+        .ftr-right-col { max-width: 100%; }
+        .ftr-floating-btns { bottom: 72px; right: 12px; }
+        .ftr-float-btn { width: 36px; height: 36px; font-size: 14px; }
+    }
+
+    @media (max-width: 640px) {
+        .ftr-links-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+        .ftr-sub-btn { width: 92px; font-size: 11.5px; }
+        .ftr-sub-prefix { padding: 0 7px; font-size: 11px; }
+        .ftr-sub-input { padding: 0 8px; font-size: 12px; }
+    }
+</style>
