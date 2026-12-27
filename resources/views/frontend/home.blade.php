@@ -191,6 +191,7 @@
     </div>
 
     <!-- Mobile Only: 2-Row Horizontal Scrollable Circular Category Grid (m.shein.com style) -->
+    @if($displayItems->isNotEmpty())
     <div class="m-cat-grid-scroll">
         <div class="m-cat-grid-track">
             @foreach($displayItems as $cItem)
@@ -208,6 +209,7 @@
             @endforeach
         </div>
     </div>
+    @endif
 
     <!-- Desktop Category Swiper -->
     <div class="d-cat-swiper-wrap" style="position:relative;">
@@ -242,7 +244,7 @@
         <div class="home-split-grid">
             {{-- Left Block: SuperDeals / Dynamic Left Section --}}
             <div class="home-split-card">
-                <div style="margin-bottom: 10px;">
+                <div style="{{ $superDeals->isNotEmpty() ? 'margin-bottom: 10px;' : 'margin-bottom: 0;' }}">
                     <a href="{{ route('frontend.category', 'sale') }}" class="home-split-head">
                         <span class="home-split-title">
                             {{ $storeSections['super_deals']->name ?? 'SuperDeals' }}
@@ -250,6 +252,7 @@
                         <i class="fa-solid fa-chevron-right" style="font-size: 12px; color: #222222;"></i>
                     </a>
                 </div>
+                @if($superDeals->isNotEmpty())
                 <div class="home-split-items">
                     @foreach($superDeals->take(3) as $sd)
                         <div class="super-deal-card" onclick="window.location='{{ route('frontend.product', $sd->id) }}'" style="cursor: pointer; display: flex; flex-direction: column;">
@@ -267,11 +270,12 @@
                         </div>
                     @endforeach
                 </div>
+                @endif
             </div>
 
             {{-- Right Block: trends / Dynamic Right Section --}}
             <div class="home-split-card">
-                <div style="margin-bottom: 10px;">
+                <div style="{{ $trends->isNotEmpty() ? 'margin-bottom: 10px;' : 'margin-bottom: 0;' }}">
                     <a href="{{ route('frontend.category', 'all') }}" class="home-split-head">
                         <span class="home-split-title">
                             {{ $storeSections['trends']->name ?? 'Trends' }}
@@ -279,6 +283,7 @@
                         <i class="fa-solid fa-chevron-right" style="font-size: 12px; color: #222222;"></i>
                     </a>
                 </div>
+                @if($trends->isNotEmpty())
                 <div class="home-split-items">
                     @foreach($trends->take(3) as $tr)
                         <div class="trend-deal-card" onclick="window.location='{{ route('frontend.product', $tr->id) }}'" style="cursor: pointer; display: flex; flex-direction: column;">
@@ -296,6 +301,7 @@
                         </div>
                     @endforeach
                 </div>
+                @endif
             </div>
         </div>
     </div>
@@ -569,6 +575,7 @@
         .new-trends-frame__content a {
             padding: 6px 12px !important;
             font-size: 10px !important;
+            white-space: nowrap !important;
         }
         .new-trends-frame__products {
             display: flex !important;
@@ -587,13 +594,19 @@
             display: none !important;
         }
         .new-trends-frame__product .product-card__bottom-wrapper {
-            padding: 2px 3px !important;
+            padding: 2px 4px !important;
+        }
+        .new-trends-frame__product .product-item__camecase-price {
+            font-size: 10px !important;
+            padding: 2px 6px !important;
+            line-height: 1.2 !important;
+            white-space: nowrap !important;
         }
         .new-trends-frame__product .product-item__price-integer {
-            font-size: 13px !important;
+            font-size: 11px !important;
         }
         .new-trends-frame__product .product-item__price-decimal {
-            font-size: 9px !important;
+            font-size: 8.5px !important;
         }
         swiper-container::part(button-prev),
         swiper-container::part(button-next) {
@@ -671,7 +684,7 @@
         }
 
         /* m.shein.com Side-by-Side 2-Col SuperDeals & Trends */
-        .home-split-outer { margin: 8px auto 0 !important; padding: 0 !important; background: #f3f3f3; padding-top: 8px !important; padding-bottom: 8px !important; }
+        .home-split-outer { margin: 0 auto !important; padding: 8px 0 !important; background: #f3f3f3; }
         .home-split-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
             gap: 6px !important;
