@@ -948,7 +948,8 @@
             .quick-modal-inner { grid-template-columns: 1fr; width: 94vw; max-width: 94vw; }
             .quick-modal-inner img#qModalImg { height: 240px !important; object-fit: contain !important; }
             .trust-badges-grid { grid-template-columns: repeat(2, 1fr); gap: 16px 12px; }
-            .shein-toast-box { max-width: 90vw; text-align: center; bottom: 112px; font-size: 12px; padding: 10px 16px; }
+            .shein-toast-box { max-width: 90vw; text-align: center; bottom: 112px; font-size: 12px; padding: 10px 16px; opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(16px); }
+            .shein-toast-box.show { opacity: 1; transform: translateX(-50%) translateY(0); }
         }
 
         @media (max-width: 640px) {

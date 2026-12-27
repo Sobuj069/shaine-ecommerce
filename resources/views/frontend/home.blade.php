@@ -498,14 +498,42 @@
         }
     }
     @media (max-width: 768px) {
-        /* Full-bleed edge-to-edge hero like m.shein.com */
-        .home-hero-outer { padding: 0 !important; }
-        .new-h1-carousel { border-radius: 0 !important; }
-        .hero-graphic-banner {
-            height: 48vw !important;
-            min-height: 165px !important;
-            max-height: 240px !important;
+        /* Full-bleed edge-to-edge hero like m.shein.com (override shein-all.css 48px padding) */
+        .home-hero-outer,
+        [mir=ltr] .home-index__ccc-content[data-v-49c16825],
+        [mir=rtl] .home-index__ccc-content[data-v-49c16825],
+        .home-index__ccc-content {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            margin: 0 !important;
+            max-width: 100% !important;
+        }
+        [mir] .new-h1-carousel,
+        .new-h1-carousel {
             border-radius: 0 !important;
+            margin: 0 !important;
+        }
+        .hero-graphic-banner {
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+        }
+        .hero-graphic-banner > div {
+            display: none !important;
+        }
+        .hero-graphic-banner a {
+            display: block !important;
+            width: 100% !important;
+            height: auto !important;
+        }
+        .hero-graphic-banner img {
+            width: 100% !important;
+            height: auto !important;
+            max-height: none !important;
+            object-fit: cover !important;
+            display: block !important;
         }
         .new-trends-frame {
             height: 195px !important;
