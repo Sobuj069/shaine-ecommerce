@@ -16,7 +16,7 @@
             ->get();
     @endphp
 
-    <div class="cccx-comp-container home-index__ccc-content home-index__1" style="max-width: 1440px; margin: 0 auto; padding: 0 16px;">
+    <div class="cccx-comp-container home-index__ccc-content home-index__1 home-hero-outer">
         <div class="cccx-comp-container home-index__ccc-content home-index__1 home-index__ccc-content home-index__1" id="main" role="main" data-v-49c16825>
             <div class="new-h1-carousel" style="--crop-img-fit:cover;">
                 <swiper-container navigation="true" pagination="true" loop="true" autoplay-delay="4500" class="new-h1-carousel__swiper-container">
@@ -177,7 +177,40 @@
 @endphp
 
 <div class="category-recommend-wrapper" style="background:#F6F6F6; padding: 16px 0;" data-component-name="CATEGORY_RECOMMEND_COMPONENT_1" data-v-327bff7f>
-    <div style="position:relative;">
+    <!-- Mobile Only: Slim 2-Column Perks Strip (m.shein.com style) -->
+    <div class="m-perks-strip">
+        <div class="m-perk-cell">
+            <div class="m-perk-title"><i class="fa-solid fa-truck-fast"></i> Free Shipping</div>
+            <div class="m-perk-sub">On orders {{ currency_symbol() }} 2,000+</div>
+        </div>
+        <div class="m-perk-divider"></div>
+        <div class="m-perk-cell">
+            <div class="m-perk-title"><i class="fa-solid fa-rotate-left"></i> Easy Return</div>
+            <div class="m-perk-sub">7-day hassle-free policy</div>
+        </div>
+    </div>
+
+    <!-- Mobile Only: 2-Row Horizontal Scrollable Circular Category Grid (m.shein.com style) -->
+    <div class="m-cat-grid-scroll">
+        <div class="m-cat-grid-track">
+            @foreach($displayItems as $cItem)
+                @php
+                    $targetUrl = ($cItem instanceof \App\Models\SubCategory)
+                        ? (route('frontend.category', $cItem->category_id) . '?subcategory=' . $cItem->id)
+                        : route('frontend.category', $cItem->slug ?: $cItem->id);
+                @endphp
+                <a href="{{ $targetUrl }}" class="m-cat-grid-item">
+                    <span class="m-cat-grid-circle">
+                        <img src="{{ $cItem->image_url }}" alt="{{ $cItem->name }}" loading="lazy">
+                    </span>
+                    <span class="m-cat-grid-label">{{ $cItem->name }}</span>
+                </a>
+            @endforeach
+        </div>
+    </div>
+
+    <!-- Desktop Category Swiper -->
+    <div class="d-cat-swiper-wrap" style="position:relative;">
         <button type="button" class="category-swiper-btn-prev" onclick="document.querySelector('.category-recommend-dynamic__swiper').swiper.slidePrev()" style="position:absolute; left:0; top:50%; transform:translateY(-50%); width:32px; height:32px; background:#fff; border-radius:50%; box-shadow:0 2px 8px rgba(0,0,0,0.15); z-index:10; display:flex; align-items:center; justify-content:center; cursor:pointer;"><i class="fa-solid fa-chevron-left" style="font-size:12px;"></i></button>
         <button type="button" class="category-swiper-btn-next" onclick="document.querySelector('.category-recommend-dynamic__swiper').swiper.slideNext()" style="position:absolute; right:0; top:50%; transform:translateY(-50%); width:32px; height:32px; background:#fff; border-radius:50%; box-shadow:0 2px 8px rgba(0,0,0,0.15); z-index:10; display:flex; align-items:center; justify-content:center; cursor:pointer;"><i class="fa-solid fa-chevron-right" style="font-size:12px;"></i></button>
         
@@ -205,19 +238,19 @@
     </div>
 </div>
     <!-- 2. DYNAMIC SUPER DEALS & TRENDS SPLIT SECTIONS -->
-    <div class="shein-container" style="max-width: 1440px; margin: 16px auto 0; padding: 0 16px;">
+    <div class="shein-container home-split-outer">
         <div class="home-split-grid">
             {{-- Left Block: SuperDeals / Dynamic Left Section --}}
-            <div style="background: #ffffff; border-radius: 6px; padding: 12px 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid #f1f5f9;">
+            <div class="home-split-card">
                 <div style="margin-bottom: 10px;">
-                    <a href="{{ route('frontend.category', 'sale') }}" style="display: flex; align-items: center; justify-content: space-between; text-decoration: none; width: 100%;">
-                        <span style="font-size: 19px; font-weight: 900; font-style: italic; color: #111111; letter-spacing: -0.5px;">
+                    <a href="{{ route('frontend.category', 'sale') }}" class="home-split-head">
+                        <span class="home-split-title">
                             {{ $storeSections['super_deals']->name ?? 'SuperDeals' }}
                         </span>
                         <i class="fa-solid fa-chevron-right" style="font-size: 12px; color: #222222;"></i>
                     </a>
                 </div>
-                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                <div class="home-split-items">
                     @foreach($superDeals->take(3) as $sd)
                         <div class="super-deal-card" onclick="window.location='{{ route('frontend.product', $sd->id) }}'" style="cursor: pointer; display: flex; flex-direction: column;">
                             <div style="position: relative; width: 100%; aspect-ratio: 3/4; border-radius: 2px; overflow: hidden; background: #f6f6f6;">
@@ -237,16 +270,16 @@
             </div>
 
             {{-- Right Block: trends / Dynamic Right Section --}}
-            <div style="background: #ffffff; border-radius: 6px; padding: 12px 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid #f1f5f9;">
+            <div class="home-split-card">
                 <div style="margin-bottom: 10px;">
-                    <a href="{{ route('frontend.category', 'all') }}" style="display: flex; align-items: center; justify-content: space-between; text-decoration: none; width: 100%;">
-                        <span style="font-size: 19px; font-weight: 900; font-style: italic; color: #111111; letter-spacing: -0.5px;">
-                            {{ $storeSections['trends']->name ?? 'trends' }}
+                    <a href="{{ route('frontend.category', 'all') }}" class="home-split-head">
+                        <span class="home-split-title">
+                            {{ $storeSections['trends']->name ?? 'Trends' }}
                         </span>
                         <i class="fa-solid fa-chevron-right" style="font-size: 12px; color: #222222;"></i>
                     </a>
                 </div>
-                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                <div class="home-split-items">
                     @foreach($trends->take(3) as $tr)
                         <div class="trend-deal-card" onclick="window.location='{{ route('frontend.product', $tr->id) }}'" style="cursor: pointer; display: flex; flex-direction: column;">
                             <div style="position: relative; width: 100%; aspect-ratio: 3/4; border-radius: 2px; overflow: hidden; background: #f6f6f6;">
@@ -420,11 +453,27 @@
 
 @push('styles')
 <style>
+    .home-hero-outer { max-width: 1440px; margin: 0 auto; padding: 0 16px; }
+    .m-perks-strip { display: none; }
+    .m-cat-grid-scroll { display: none; }
+    .home-split-outer { max-width: 1440px; margin: 16px auto 0; padding: 0 16px; }
     .home-split-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 14px;
     }
+    .home-split-card {
+        background: #ffffff;
+        border-radius: 6px;
+        padding: 12px 14px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        border: 1px solid #f1f5f9;
+        min-width: 0;
+    }
+    .home-split-head { display: flex; align-items: center; justify-content: space-between; text-decoration: none; width: 100%; }
+    .home-split-title { font-size: 19px; font-weight: 900; font-style: italic; color: #111111; letter-spacing: -0.5px; }
+    .home-split-items { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
     .shein-tab-nav-bar {
         display: flex;
         justify-content: center;
@@ -449,56 +498,189 @@
         }
     }
     @media (max-width: 768px) {
+        /* Full-bleed edge-to-edge hero like m.shein.com */
+        .home-hero-outer { padding: 0 !important; }
+        .new-h1-carousel { border-radius: 0 !important; }
+        .hero-graphic-banner {
+            height: 48vw !important;
+            min-height: 165px !important;
+            max-height: 240px !important;
+            border-radius: 0 !important;
+        }
+        .new-trends-frame {
+            height: 195px !important;
+            min-height: 185px !important;
+            max-height: 220px !important;
+            border-radius: 0 !important;
+        }
+        .new-trends-frame__main-content {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            padding: 16px 12px 24px !important;
+            gap: 10px !important;
+            height: 100% !important;
+        }
+        .new-trends-frame__content {
+            padding-left: 0 !important;
+            flex: 1 1 46% !important;
+            min-width: 0 !important;
+            max-width: 50% !important;
+        }
+        .new-trends-frame__content > div:first-child {
+            font-size: 18px !important;
+            letter-spacing: 0.2px !important;
+            line-height: 1.1 !important;
+        }
+        .new-trends-frame__content > div:nth-child(2) {
+            font-size: 10.5px !important;
+            margin: 5px 0 10px !important;
+            letter-spacing: 0.2px !important;
+        }
+        .new-trends-frame__content a {
+            padding: 6px 12px !important;
+            font-size: 10px !important;
+        }
+        .new-trends-frame__products {
+            display: flex !important;
+            flex: 0 0 52% !important;
+            gap: 6px !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            padding: 0 !important;
+        }
+        .new-trends-frame__product {
+            flex: 1 1 50% !important;
+            max-width: 96px !important;
+            min-width: 0 !important;
+        }
+        .new-trends-frame__product:nth-child(3) {
+            display: none !important;
+        }
+        .new-trends-frame__product .product-card__bottom-wrapper {
+            padding: 2px 3px !important;
+        }
+        .new-trends-frame__product .product-item__price-integer {
+            font-size: 13px !important;
+        }
+        .new-trends-frame__product .product-item__price-decimal {
+            font-size: 9px !important;
+        }
+        swiper-container::part(button-prev),
+        swiper-container::part(button-next) {
+            display: none !important;
+        }
+
+        /* m.shein.com Slim 2-Col Perks Strip */
+        .category-recommend-wrapper {
+            background: #ffffff !important;
+            padding: 0 !important;
+        }
+        .m-perks-strip {
+            display: flex;
+            align-items: center;
+            background: linear-gradient(90deg, #FFF5F8 0%, #FFF9FB 100%);
+            border-bottom: 1px solid #f4e6ec;
+            padding: 9px 12px;
+        }
+        .m-perk-cell { flex: 1; min-width: 0; padding: 0 6px; }
+        .m-perk-title { font-size: 12px; font-weight: 800; color: #C2185B; display: flex; align-items: center; gap: 5px; line-height: 1.2; }
+        .m-perk-sub { font-size: 10.5px; color: #555; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .m-perk-divider { width: 1px; height: 26px; background: #eedce4; flex-shrink: 0; }
+
+        /* m.shein.com 2-Row Horizontal Circular Category Grid */
+        .d-cat-swiper-wrap { display: none !important; }
+        .m-cat-grid-scroll {
+            display: block;
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            padding: 12px 10px 10px;
+            background: #ffffff;
+        }
+        .m-cat-grid-scroll::-webkit-scrollbar { display: none; }
+        .m-cat-grid-track {
+            display: grid;
+            grid-auto-flow: column;
+            grid-template-rows: repeat(2, auto);
+            grid-auto-columns: 74px;
+            gap: 10px 6px;
+        }
+        .m-cat-grid-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #111;
+            min-width: 0;
+        }
+        .m-cat-grid-circle {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #F4F2F0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #f0f0f0;
+        }
+        .m-cat-grid-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .m-cat-grid-label {
+            font-size: 10.5px;
+            font-weight: 500;
+            color: #222;
+            text-align: center;
+            margin-top: 5px;
+            line-height: 1.2;
+            max-width: 72px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* m.shein.com Side-by-Side 2-Col SuperDeals & Trends */
+        .home-split-outer { margin: 8px auto 0 !important; padding: 0 !important; background: #f3f3f3; padding-top: 8px !important; padding-bottom: 8px !important; }
         .home-split-grid {
-            grid-template-columns: 1fr;
-            gap: 12px;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 6px !important;
+            padding: 0 6px;
+        }
+        .home-split-card {
+            padding: 10px 8px !important;
+            border-radius: 6px !important;
+        }
+        .home-split-title { font-size: 15px !important; }
+        .home-split-items {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 6px !important;
+        }
+        .home-split-items > div:nth-child(3) {
+            display: none !important;
+        }
+        .home-split-items .super-deal-card > div:last-child > div:first-child,
+        .home-split-items .trend-deal-card > div:last-child > div:first-child {
+            font-size: 12px !important;
+        }
+
+        .shein-product-showcase-section {
+            margin: 14px auto 20px !important;
+            padding: 0 8px !important;
         }
         .shein-tab-nav-bar {
             justify-content: flex-start;
             gap: 16px;
+            margin-bottom: 12px;
         }
         .shein-card-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            gap: 10px 8px !important;
+            gap: 10px 6px !important;
         }
         .home-back-to-top {
             display: none !important;
-        }
-        .hero-graphic-banner {
-            height: 46vw !important;
-            min-height: 150px !important;
-            max-height: 240px !important;
-        }
-        .new-trends-frame {
-            height: auto !important;
-            min-height: 190px !important;
-            max-height: none !important;
-        }
-        .new-trends-frame__main-content {
-            flex-direction: column !important;
-            align-items: flex-start !important;
-            padding: 20px 14px !important;
-            gap: 12px !important;
-        }
-        .new-trends-frame__content {
-            padding-left: 4px !important;
-            width: 100% !important;
-            max-width: 100% !important;
-        }
-        .new-trends-frame__content > div:first-child {
-            font-size: 22px !important;
-            letter-spacing: 0.6px !important;
-        }
-        .new-trends-frame__content > div:nth-child(2) {
-            font-size: 12px !important;
-            margin: 6px 0 12px !important;
-        }
-        .new-trends-frame__products {
-            display: none !important;
-        }
-        .category-swiper-btn-prev, .category-swiper-btn-next {
-            width: 26px !important;
-            height: 26px !important;
         }
         .ugc-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -506,16 +688,7 @@
         }
     }
     @media (max-width: 480px) {
-        .home-split-grid > div {
-            padding: 10px !important;
-        }
-        .home-split-grid .super-deal-card > div:last-child > div:first-child,
-        .home-split-grid .trend-deal-card > div:last-child > div:first-child {
-            font-size: 12.5px !important;
-        }
-        .ugc-section h3 {
-            font-size: 17px !important;
-        }
+        .ugc-section h3 { font-size: 17px !important; }
     }
     .shein-tab-nav-bar::-webkit-scrollbar {
         display: none;

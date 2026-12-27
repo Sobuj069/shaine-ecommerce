@@ -358,8 +358,8 @@
         .ftr-links-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; width: 100%; }
         .ftr-link-col { min-width: 0; }
         .ftr-right-col { max-width: 100%; }
-        .ftr-floating-btns { bottom: 72px; right: 12px; }
-        .ftr-float-btn { width: 36px; height: 36px; font-size: 14px; }
+        .ftr-floating-btns { bottom: 112px; right: 10px; gap: 6px; }
+        .ftr-float-btn { width: 34px; height: 34px; font-size: 13px; }
     }
 
     @media (max-width: 640px) {

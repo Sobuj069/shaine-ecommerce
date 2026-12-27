@@ -854,8 +854,78 @@
             position: relative;
         }
 
-        .mobile-tab-item.active { color: #000000; }
-        .mobile-tab-item i { font-size: 18px; margin-bottom: 2px; }
+        /* --- 8. MOBILE BOTTOM APP BAR (m.shein.com 5-tab layout) --- */
+        .shein-mobile-bar {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 54px;
+            background: #ffffff;
+            border-top: 1px solid #eeeeee;
+            z-index: 1500;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+        }
+
+        .mobile-tab-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 600;
+            color: #555555;
+            position: relative;
+            text-decoration: none;
+            gap: 2px;
+        }
+
+        .mobile-tab-item.active { color: #E51E7B; font-weight: 800; }
+        .mobile-tab-item i { font-size: 19px; line-height: 1; }
+
+        /* Mobile Sticky Sign-In Strip above bottom bar */
+        .m-signin-strip {
+            display: none;
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 54px;
+            z-index: 1490;
+            background: rgba(15, 15, 15, 0.82);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            color: #ffffff;
+            padding: 8px 14px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .m-signin-strip-btn {
+            background: #ffffff;
+            color: #111111;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 2px;
+            text-decoration: none;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+        .m-signin-strip-close {
+            color: rgba(255,255,255,0.75);
+            font-size: 14px;
+            background: transparent;
+            border: none;
+            padding: 2px 4px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
 
         .trust-badges-grid {
             display: grid;
@@ -873,11 +943,12 @@
             .shein-top-ticker .ticker-center, .shein-top-ticker .ticker-right-tools { display: none; }
             .shein-channels-strip, .shein-subnav-strip { display: none; }
             .shein-mobile-bar { display: flex; }
-            body { padding-bottom: 58px; }
+            .m-signin-strip { display: flex; }
+            body { padding-bottom: 102px; }
             .quick-modal-inner { grid-template-columns: 1fr; width: 94vw; max-width: 94vw; }
             .quick-modal-inner img#qModalImg { height: 240px !important; object-fit: contain !important; }
             .trust-badges-grid { grid-template-columns: repeat(2, 1fr); gap: 16px 12px; }
-            .shein-toast-box { max-width: 90vw; text-align: center; bottom: 72px; font-size: 12px; padding: 10px 16px; }
+            .shein-toast-box { max-width: 90vw; text-align: center; bottom: 112px; font-size: 12px; padding: 10px 16px; }
         }
 
         @media (max-width: 640px) {
@@ -1043,32 +1114,50 @@
         <span id="toastText">Item added to bag!</span>
     </div>
 
-    <!-- 11. MOBILE BOTTOM APP BAR -->
+    <!-- 11. MOBILE STICKY SIGN-IN STRIP (m.shein.com style) -->
+    @if(!request()->routeIs('frontend.login', 'frontend.checkout', 'frontend.cart'))
+    <div class="m-signin-strip" id="mobileSignInStrip">
+        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <button type="button" class="m-signin-strip-close" onclick="dismissMobileSignInStrip()" aria-label="Dismiss"><i class="fa-solid fa-xmark"></i></button>
+            <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Sign in and enjoy more!</span>
+        </div>
+        <a href="{{ route('frontend.login') }}" class="m-signin-strip-btn">Sign in</a>
+    </div>
+    <script>
+        if (sessionStorage.getItem('hide_m_signin_strip') === '1') {
+            var _s = document.getElementById('mobileSignInStrip');
+            if (_s) _s.style.display = 'none';
+        }
+        function dismissMobileSignInStrip() {
+            var el = document.getElementById('mobileSignInStrip');
+            if (el) el.style.display = 'none';
+            sessionStorage.setItem('hide_m_signin_strip', '1');
+        }
+    </script>
+    @endif
+
+    <!-- 12. MOBILE BOTTOM APP BAR (Exact 5-tab m.shein.com Layout) -->
     <div class="shein-mobile-bar">
-        <a href="{{ route('frontend.home') }}" class="mobile-tab-item active">
-            <i class="fa-solid fa-house"></i>
-            <span>Home</span>
+        <a href="{{ route('frontend.home') }}" class="mobile-tab-item {{ request()->routeIs('frontend.home') ? 'active' : '' }}">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span>Shop</span>
         </a>
-        <a href="{{ route('frontend.category', 'all') }}" class="mobile-tab-item">
+        <a href="{{ route('frontend.category', 'all') }}" class="mobile-tab-item {{ request()->routeIs('frontend.category') && !request()->is('c/sale', 'c/just-for-you') ? 'active' : '' }}">
             <i class="fa-solid fa-table-cells-large"></i>
             <span>Category</span>
         </a>
-        <a href="{{ route('frontend.category', 'new-in') }}" class="mobile-tab-item">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
-            <span>New In</span>
+        <a href="{{ route('frontend.category', 'just-for-you') }}" class="mobile-tab-item {{ request()->is('c/sale', 'c/just-for-you') ? 'active' : '' }}">
+            <i class="fa-solid fa-arrow-trend-up"></i>
+            <span>Trends</span>
         </a>
-        <a href="{{ route('frontend.wishlist') }}" class="mobile-tab-item">
-            <i class="fa-regular fa-heart"></i>
-            <span>Wishlist</span>
-        </a>
-        <div class="mobile-tab-item" onclick="openCartDrawer()" style="cursor:pointer;">
+        <div class="mobile-tab-item {{ request()->routeIs('frontend.cart') ? 'active' : '' }}" onclick="openCartDrawer()" style="cursor:pointer;">
             <span style="position:relative; display:inline-flex; align-items:center; justify-content:center;">
-                <i class="fa-solid fa-bag-shopping"></i>
-                <span class="shein-badge-num" id="mobileCartNum" style="position:absolute; top:-4px; right:-9px; font-size:9px; min-width:15px; height:15px; padding:0 3px; border-radius:50%; background:#FA2C19; color:#fff; display:flex; align-items:center; justify-content:center;">0</span>
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span class="shein-badge-num" id="mobileCartNum" style="position:absolute; top:-5px; right:-9px; font-size:9px; min-width:15px; height:15px; padding:0 3px; border-radius:50%; background:#FA2C19; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800;">0</span>
             </span>
-            <span>Bag</span>
+            <span>Cart</span>
         </div>
-        <a href="{{ route('frontend.login') }}" class="mobile-tab-item">
+        <a href="{{ route('frontend.login') }}" class="mobile-tab-item {{ request()->routeIs('frontend.login') ? 'active' : '' }}">
             <i class="fa-regular fa-user"></i>
             <span>Me</span>
         </a>

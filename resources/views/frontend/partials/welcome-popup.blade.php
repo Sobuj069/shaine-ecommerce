@@ -542,10 +542,10 @@
         font-size: 14px;
     }
     .shein-floating-deals-badge {
-        bottom: 68px; /* Above mobile bottom bar */
+        bottom: 112px; /* Above sign-in strip + mobile bottom bar */
         left: 10px;
-        padding: 7px 12px;
-        font-size: 11px;
+        padding: 6px 10px;
+        font-size: 10.5px;
     }
 }
 </style>
