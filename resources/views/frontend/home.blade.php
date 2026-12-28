@@ -211,33 +211,58 @@
     </div>
     @endif
 
-    <!-- Desktop Category Swiper -->
-    <div class="d-cat-swiper-wrap" style="position:relative;">
-        <button type="button" class="category-swiper-btn-prev" onclick="document.querySelector('.category-recommend-dynamic__swiper').swiper.slidePrev()" style="position:absolute; left:0; top:50%; transform:translateY(-50%); width:32px; height:32px; background:#fff; border-radius:50%; box-shadow:0 2px 8px rgba(0,0,0,0.15); z-index:10; display:flex; align-items:center; justify-content:center; cursor:pointer;"><i class="fa-solid fa-chevron-left" style="font-size:12px;"></i></button>
-        <button type="button" class="category-swiper-btn-next" onclick="document.querySelector('.category-recommend-dynamic__swiper').swiper.slideNext()" style="position:absolute; right:0; top:50%; transform:translateY(-50%); width:32px; height:32px; background:#fff; border-radius:50%; box-shadow:0 2px 8px rgba(0,0,0,0.15); z-index:10; display:flex; align-items:center; justify-content:center; cursor:pointer;"><i class="fa-solid fa-chevron-right" style="font-size:12px;"></i></button>
-        
-        <swiper-container class-name="linear-mode" class="category-recommend-dynamic__swiper" slides-per-view="auto" space-between="12" observer="true" data-v-327bff7f>
-            @foreach($displayItems->chunk(3) as $catChunk)
-                <swiper-slide class="category-recommend-dynamic__slide" data-v-327bff7f>
-                    @foreach($catChunk as $index => $cItem)
-                        @php
-                            $targetUrl = ($cItem instanceof \App\Models\SubCategory)
-                                ? (route('frontend.category', $cItem->category_id) . '?subcategory=' . $cItem->id)
-                                : route('frontend.category', $cItem->slug ?: $cItem->id);
-                        @endphp
-                        <div class="category-recommend-dynamic__img_wrapper a11y-focus" da-rid="category_{{ $index }}" role="link" tabindex="0" aria-label="{{ $cItem->name }}" data-v-327bff7f>
-                            <div class="base-img category-recommend-dynamic__img" style="background-color:#F0EEEC;" data-v-327bff7f>
-                                <a href="{{ $targetUrl }}" style="padding-bottom:100.00%;" class="base-img__href" aria-hidden="true" tabindex="-1">
-                                    <img style="object-position:initial;" class="base-img__cover fsp__category-recommend-placeholder base-img__inner fsp-element" src="{{ $cItem->image_url }}" alt="{{ $cItem->name }}" fetchpriority="auto">
-                                </a>
-                            </div>
-                            <div style="color:#000000;" class="category-recommend-dynamic__name" data-v-327bff7f>{{ $cItem->name }}</div>
-                        </div>
+    <!-- Desktop Category Row / Swiper (smart layout: never stacks 3 items into 1 lonely column!) -->
+    @php
+        $totalDisplayCats = $displayItems->count();
+        $useDesktopSwiper = $totalDisplayCats > 8;
+        $desktopChunkSize = $totalDisplayCats > 16 ? 3 : 2;
+    @endphp
+    @if($totalDisplayCats > 0)
+        @if(!$useDesktopSwiper)
+            <div class="d-cat-swiper-wrap d-cat-static-row">
+                @foreach($displayItems as $index => $cItem)
+                    @php
+                        $targetUrl = ($cItem instanceof \App\Models\SubCategory)
+                            ? (route('frontend.category', $cItem->category_id) . '?subcategory=' . $cItem->id)
+                            : route('frontend.category', $cItem->slug ?: $cItem->id);
+                    @endphp
+                    <a href="{{ $targetUrl }}" class="d-cat-card" aria-label="{{ $cItem->name }}">
+                        <span class="d-cat-circle">
+                            <img src="{{ $cItem->image_url }}" alt="{{ $cItem->name }}" loading="lazy">
+                        </span>
+                        <span class="d-cat-label">{{ $cItem->name }}</span>
+                    </a>
+                @endforeach
+            </div>
+        @else
+            <div class="d-cat-swiper-wrap" style="position:relative; max-width: 1440px; margin: 0 auto; padding: 0 28px;">
+                <button type="button" class="category-swiper-btn-prev" onclick="document.querySelector('.category-recommend-dynamic__swiper').swiper.slidePrev()" style="position:absolute; left:4px; top:50%; transform:translateY(-50%); width:34px; height:34px; background:#fff; border-radius:50%; box-shadow:0 2px 8px rgba(0,0,0,0.15); z-index:10; display:flex; align-items:center; justify-content:center; cursor:pointer;"><i class="fa-solid fa-chevron-left" style="font-size:12px;"></i></button>
+                <button type="button" class="category-swiper-btn-next" onclick="document.querySelector('.category-recommend-dynamic__swiper').swiper.slideNext()" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); width:34px; height:34px; background:#fff; border-radius:50%; box-shadow:0 2px 8px rgba(0,0,0,0.15); z-index:10; display:flex; align-items:center; justify-content:center; cursor:pointer;"><i class="fa-solid fa-chevron-right" style="font-size:12px;"></i></button>
+                
+                <swiper-container class-name="linear-mode" class="category-recommend-dynamic__swiper" slides-per-view="auto" space-between="12" observer="true" data-v-327bff7f>
+                    @foreach($displayItems->chunk($desktopChunkSize) as $catChunk)
+                        <swiper-slide class="category-recommend-dynamic__slide" data-v-327bff7f>
+                            @foreach($catChunk as $index => $cItem)
+                                @php
+                                    $targetUrl = ($cItem instanceof \App\Models\SubCategory)
+                                        ? (route('frontend.category', $cItem->category_id) . '?subcategory=' . $cItem->id)
+                                        : route('frontend.category', $cItem->slug ?: $cItem->id);
+                                @endphp
+                                <div class="category-recommend-dynamic__img_wrapper a11y-focus" da-rid="category_{{ $index }}" role="link" tabindex="0" aria-label="{{ $cItem->name }}" data-v-327bff7f>
+                                    <div class="base-img category-recommend-dynamic__img" style="background-color:#F0EEEC;" data-v-327bff7f>
+                                        <a href="{{ $targetUrl }}" style="padding-bottom:100.00%;" class="base-img__href" aria-hidden="true" tabindex="-1">
+                                            <img style="object-position:initial;" class="base-img__cover fsp__category-recommend-placeholder base-img__inner fsp-element" src="{{ $cItem->image_url }}" alt="{{ $cItem->name }}" fetchpriority="auto">
+                                        </a>
+                                    </div>
+                                    <div style="color:#000000;" class="category-recommend-dynamic__name" data-v-327bff7f>{{ $cItem->name }}</div>
+                                </div>
+                            @endforeach
+                        </swiper-slide>
                     @endforeach
-                </swiper-slide>
-            @endforeach
-        </swiper-container>
-    </div>
+                </swiper-container>
+            </div>
+        @endif
+    @endif
 </div>
     <!-- 2. DYNAMIC SUPER DEALS & TRENDS SPLIT SECTIONS -->
     <div class="shein-container home-split-outer">
@@ -467,6 +492,49 @@
     .home-hero-outer { max-width: 1440px; margin: 0 auto; padding: 0 16px; }
     .m-perks-strip { display: none; }
     .m-cat-grid-scroll { display: none; }
+    .d-cat-static-row {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 12px 24px 8px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 24px 36px;
+    }
+    .d-cat-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-decoration: none;
+        width: 124px;
+        transition: transform 0.2s ease;
+    }
+    .d-cat-card:hover { transform: translateY(-3px); }
+    .d-cat-circle {
+        width: 106px;
+        height: 106px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: #F0EEEC;
+        border: 2px solid #ffffff;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .d-cat-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .d-cat-label {
+        margin-top: 9px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #111111;
+        text-align: center;
+        line-height: 1.3;
+        word-break: break-word;
+    }
+    .category-recommend-dynamic__img_wrapper[data-v-327bff7f] { width: 124px !important; }
+    .category-recommend-dynamic__name[data-v-327bff7f] { font-size: 12.5px !important; line-height: 1.3 !important; margin-top: 8px !important; }
     .home-split-outer { max-width: 1440px; margin: 16px auto 0; padding: 0 16px; }
     .home-split-grid {
         display: grid;
