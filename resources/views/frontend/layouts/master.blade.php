@@ -5,7 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Shop The Latest Styles | Fashion Clothes for Women, Men & Kids Online | ' . (get_setting('com_name') ?: 'FAST IT'))</title>
     <meta name="description" content="Shop affordable and fashionable items on Women, Men, Kids, Home & more in Bangladesh! ✓Cash On Delivery ✓Free Shipping On Orders {{ currency_symbol() }} 2,000+ ✓Secured Checkout ✓7-Day Easy Return">
-    <link rel="icon" type="image/png" href="{{ !empty(get_setting('system_icon')) && file_exists(public_path('uploads/logo/' . get_setting('system_icon'))) ? url('uploads/logo/' . get_setting('system_icon')) : 'https://sc.ltwebstatic.com/she_dist/images/touch-icon-ipad-144-47ceee2d97.png' }}">
+    @php
+        $siteFavFile = get_setting('system_icon') ?: get_setting('system_logo');
+        if (!empty($siteFavFile) && (file_exists(public_path('uploads/logo/' . $siteFavFile)) || file_exists(base_path('uploads/logo/' . $siteFavFile)))) {
+            $siteFavUrl = asset('uploads/logo/' . $siteFavFile);
+        } else {
+            $siteFavUrl = asset('backend/images/favicon.png');
+        }
+    @endphp
+    <link rel="icon" type="image/png" href="{{ $siteFavUrl }}">
+    <link rel="shortcut icon" href="{{ $siteFavUrl }}">
+    <link rel="apple-touch-icon" href="{{ $siteFavUrl }}">
     
     <!-- Shein Fonts: Muli and Jost -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

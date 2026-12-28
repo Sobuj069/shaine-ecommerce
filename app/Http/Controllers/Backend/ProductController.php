@@ -186,6 +186,7 @@ class ProductController extends Controller
                 'images' => 'nullable|file|mimes:avif,webp,jpeg,jpg,png,gif,svg|max:8192',
                 'gallery_images.*' => 'nullable|file|mimes:avif,webp,jpeg,jpg,png,gif,svg|max:8192',
                 'color_images.*.*' => 'nullable|file|mimes:avif,webp,jpeg,jpg,png,gif,svg|max:8192',
+                'price_variants.*.image' => 'nullable|file|mimes:avif,webp,jpeg,jpg,png,gif,svg|max:8192',
             ],
             [
                 'barcode.unique' => 'The product barcode has already been taken !',
@@ -212,17 +213,11 @@ class ProductController extends Controller
         $product->purchase_price = $request->purchase_price !== null ? (float) $request->purchase_price : 0;
         $dis_selling_price = $request->dis_selling_price !== null ? (float) $request->dis_selling_price : 0;
         $product->dis_selling_price = $dis_selling_price;
-        $discount = $request->discount;
-        if (!empty($discount) && str_contains($discount, '%')) {
-            $percent = (float) str_replace('%', '', $discount);
-            $discount = ($dis_selling_price * $percent) / 100;
-        } elseif ($discount !== null && $discount !== '') {
-            $discount = (float) $discount;
-        } else {
-            $discount = 0;
-        }
+        // Flat discount amount only (TK)
+        $rawDiscount = is_string($request->discount) ? str_replace(['%', ',', ' '], '', $request->discount) : $request->discount;
+        $discount = ($rawDiscount !== null && $rawDiscount !== '') ? max(0, (float) $rawDiscount) : 0;
         $product->discount = $discount;
-        $product->selling_price = $request->selling_price !== null ? (float) $request->selling_price : ($dis_selling_price - $discount);
+        $product->selling_price = max(0, $dis_selling_price - $discount);
         $product->status = $request->status;
         $product->show_on_website = $request->has('show_on_website') ? ($request->show_on_website ? 1 : 0) : 0;
         $product->section = $request->section;
@@ -277,6 +272,7 @@ class ProductController extends Controller
         }
 
         $this->saveProductImages($request, $product);
+        $this->syncPriceVariants($request, $product);
 
         DB::transaction(function () use ($request, $product) {
             if (auth()->user()->branch_id == 1) {
@@ -372,6 +368,9 @@ class ProductController extends Controller
     public function edit(string $id)
     {
         $data['data'] = Product::with(['brand', 'category', 'subCategory', 'childCategory', 'productImages.color', 'unit.related_unit', 'warranty'])->where('id', $id)->first();
+        $data['priceVariants'] = ($data['data'] && \Illuminate\Support\Facades\Schema::hasTable('product_price_variants'))
+            ? $data['data']->priceVariants()->with('color')->get()
+            : collect();
         $data['brands'] = Brand::all();
         $data['categories'] = Category::all();
         $data['subCategories'] = $data['data'] && $data['data']->category_id
@@ -421,6 +420,7 @@ class ProductController extends Controller
             'images' => 'nullable|file|mimes:avif,webp,jpeg,jpg,png,gif,svg|max:8192',
             'gallery_images.*' => 'nullable|file|mimes:avif,webp,jpeg,jpg,png,gif,svg|max:8192',
             'color_images.*.*' => 'nullable|file|mimes:avif,webp,jpeg,jpg,png,gif,svg|max:8192',
+            'price_variants.*.image' => 'nullable|file|mimes:avif,webp,jpeg,jpg,png,gif,svg|max:8192',
         ], [
             'barcode.unique' => 'The product barcode has already been taken !',
         ]);
@@ -502,19 +502,13 @@ class ProductController extends Controller
         $product->unit_id = $request->unit_id ?? $product->unit_id;
         $product->main_qty = $request->main_qty;
         $product->purchase_price = $request->purchase_price !== null ? (float) $request->purchase_price : 0;
-        $discount = $request->discount;
         $dis_selling_price = $request->dis_selling_price !== null ? (float) $request->dis_selling_price : 0;
-        if (!empty($discount) && str_contains($discount, '%')) {
-            $percent = (float) str_replace('%', '', $discount);
-            $discount = ($dis_selling_price * $percent) / 100;
-        } elseif ($discount !== null && $discount !== '') {
-            $discount = (float) $discount;
-        } else {
-            $discount = 0;
-        }
+        // Flat discount amount only (TK)
+        $rawDiscount = is_string($request->discount) ? str_replace(['%', ',', ' '], '', $request->discount) : $request->discount;
+        $discount = ($rawDiscount !== null && $rawDiscount !== '') ? max(0, (float) $rawDiscount) : 0;
         $product->discount = $discount;
         $product->dis_selling_price = $dis_selling_price;
-        $product->selling_price = $request->selling_price !== null ? (float) $request->selling_price : ($dis_selling_price - $discount);
+        $product->selling_price = max(0, $dis_selling_price - $discount);
         $product->status = $request->status;
         $product->show_on_website = $request->has('show_on_website') ? ($request->show_on_website ? 1 : 0) : 0;
         $product->section = $request->section;
@@ -696,6 +690,7 @@ class ProductController extends Controller
         }
 
         $this->saveProductImages($request, $product);
+        $this->syncPriceVariants($request, $product);
 
         $product->save();
         $product->load('category', 'brand');
@@ -744,6 +739,17 @@ class ProductController extends Controller
                 }
             }
             $pImg->delete();
+        }
+        if (\Illuminate\Support\Facades\Schema::hasTable('product_price_variants')) {
+            foreach ($product->priceVariants as $pv) {
+                if (!empty($pv->image) && !str_starts_with($pv->image, 'http') && !str_starts_with($pv->image, '//')) {
+                    $vPath = public_path('uploads/products/' . $pv->image);
+                    if (file_exists($vPath)) {
+                        @unlink($vPath);
+                    }
+                }
+                $pv->delete();
+            }
         }
         $product->delete();
         session()->flash('success', __('Successfully Product Delete!'));
@@ -996,6 +1002,89 @@ class ProductController extends Controller
             'primary_image' => $img->image,
             'primary_url' => $img->image_url,
         ]);
+    }
+
+    /**
+     * Save, update, and prune volume/weight/size price variants (e.g. 25mg, 50mg, 100mg) for a product.
+     */
+    protected function syncPriceVariants(Request $request, Product $product): void
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('product_price_variants')) {
+            return;
+        }
+        if (!$request->has('price_variants') && !$request->has('price_variants_submitted')) {
+            return;
+        }
+
+        $rows = $request->input('price_variants', []);
+        $files = $request->file('price_variants', []);
+        $uploadDir = public_path('uploads/products');
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $existing = \App\Models\ProductPriceVariant::where('product_id', $product->id)->get()->keyBy('id');
+        $keptIds = [];
+        $sort = 0;
+
+        foreach ($rows as $idx => $row) {
+            $label = trim((string) ($row['label'] ?? ''));
+            if ($label === '') {
+                continue;
+            }
+
+            $regular = max(0, (float) ($row['regular_price'] ?? 0));
+            $rawDisc = is_string($row['discount'] ?? '') ? str_replace(['%', ',', ' '], '', $row['discount']) : ($row['discount'] ?? 0);
+            $flatDiscount = max(0, (float) $rawDisc);
+            $sale = max(0, $regular - $flatDiscount);
+            $stock = (isset($row['stock']) && $row['stock'] !== '') ? (int) $row['stock'] : null;
+            $colorId = !empty($row['color_id']) ? (int) $row['color_id'] : null;
+
+            $variantId = !empty($row['id']) ? (int) $row['id'] : null;
+            $variant = ($variantId && $existing->has($variantId)) ? $existing->get($variantId) : new \App\Models\ProductPriceVariant(['product_id' => $product->id]);
+
+            $imgName = ($row['existing_image'] ?? '') !== '' ? $row['existing_image'] : $variant->image;
+            if (!empty($row['remove_image']) && $imgName) {
+                if (!str_starts_with($imgName, 'http') && !str_starts_with($imgName, '//') && file_exists($uploadDir . '/' . $imgName)) {
+                    @unlink($uploadDir . '/' . $imgName);
+                }
+                $imgName = null;
+            }
+
+            $uploadedFile = $files[$idx]['image'] ?? null;
+            if ($uploadedFile && $uploadedFile->isValid()) {
+                if ($variant->image && !str_starts_with($variant->image, 'http') && !str_starts_with($variant->image, '//') && file_exists($uploadDir . '/' . $variant->image)) {
+                    @unlink($uploadDir . '/' . $variant->image);
+                }
+                $imgName = store_optimized_image($uploadedFile, $uploadDir, 'var', 1080, 85);
+            }
+
+            $variant->product_id = $product->id;
+            $variant->label = $label;
+            $variant->regular_price = $regular;
+            $variant->discount = $flatDiscount;
+            $variant->sale_price = $sale;
+            $variant->stock = $stock;
+            $variant->color_id = $colorId;
+            $variant->image = $imgName;
+            $variant->sort_order = $sort++;
+            $variant->save();
+
+            $keptIds[] = $variant->id;
+        }
+
+        // Delete removed variants and their orphaned images
+        foreach ($existing as $oldId => $oldVariant) {
+            if (!in_array($oldId, $keptIds, true)) {
+                if (!empty($oldVariant->image) && !str_starts_with($oldVariant->image, 'http') && !str_starts_with($oldVariant->image, '//')) {
+                    $vPath = $uploadDir . '/' . $oldVariant->image;
+                    if (file_exists($vPath)) {
+                        @unlink($vPath);
+                    }
+                }
+                $oldVariant->delete();
+            }
+        }
     }
 
     /**

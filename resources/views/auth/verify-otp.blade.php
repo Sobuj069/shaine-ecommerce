@@ -10,7 +10,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
     <title>{{ get_setting('com_name') }} | Verify OTP</title>
     <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ (!empty(get_setting('system_icon')))?url('uploads/logo/'.get_setting('system_icon')):url('backend/images/no_images.png') }}">
+    @php
+        $otpFavFile = get_setting('system_icon') ?: get_setting('system_logo');
+        $otpFavUrl = (!empty($otpFavFile) && (file_exists(public_path('uploads/logo/' . $otpFavFile)) || file_exists(base_path('uploads/logo/' . $otpFavFile))))
+            ? asset('uploads/logo/' . $otpFavFile)
+            : asset('backend/images/favicon.png');
+    @endphp
+    <link rel="icon" href="{{ $otpFavUrl }}">
+    <link rel="shortcut icon" href="{{ $otpFavUrl }}">
 
     <!-- Tailwind & Assets -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])

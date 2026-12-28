@@ -74,6 +74,36 @@ class Product extends Model
     {
         return $this->hasMany(ProductImage::class)->whereNotNull('color_id')->orderBy('sort_order', 'asc')->orderBy('id', 'asc');
     }
+    public function priceVariants()
+    {
+        return $this->hasMany(ProductPriceVariant::class)->orderBy('sort_order', 'asc')->orderBy('id', 'asc');
+    }
+    public function getPriceRangeAttribute(): array
+    {
+        $variants = $this->relationLoaded('priceVariants')
+            ? $this->priceVariants
+            : (\Illuminate\Support\Facades\Schema::hasTable('product_price_variants') ? $this->priceVariants()->get() : collect());
+
+        if ($variants->isNotEmpty()) {
+            $prices = $variants->pluck('sale_price')->filter(fn($v) => $v !== null && $v >= 0);
+            if ($prices->isNotEmpty()) {
+                $min = (float) $prices->min();
+                $max = (float) $prices->max();
+                return [
+                    'min' => $min,
+                    'max' => $max,
+                    'has_range' => abs($max - $min) > 0.001,
+                ];
+            }
+        }
+
+        $single = (float) ($this->selling_price ?? 0);
+        return [
+            'min' => $single,
+            'max' => $single,
+            'has_range' => false,
+        ];
+    }
     public function invoiceItems()
     {
         return $this->hasMany(InvoiceItem::class);

@@ -265,18 +265,91 @@
                             </div>
 
                             <div class="mt-2 col-md-6">
-                                <label class="form-label fw-bold">Discount</label>
-                                <input type="text" class="form-control" value="{{ $data->discount ?? 0 }}"
-                                    name="discount" id="discount" placeholder="e.g. 10 or 10%">
+                                <label class="form-label fw-bold">{{ __('Flat Discount (TK)') }}</label>
+                                <input type="number" step="any" min="0" class="form-control" value="{{ $data->discount ?? 0 }}"
+                                    name="discount" id="discount" placeholder="{{ __('e.g. 150 (Flat TK amount)') }}">
                             </div>
 
                             <div class="mt-2 col-md-6">
-                                <label class="form-label fw-bold">Discount Price *</label>
+                                <label class="form-label fw-bold">{{ __('Discount Price *') }}</label>
                                 <input type="number" step="any" class="form-control" value="{{ $data->selling_price ?? 0 }}"
                                     name="selling_price" id="discount_price" readonly>
 
                                 <div id="price_error" style="color:red; display:none;">
-                                    Sale price cannot be below purchase price
+                                    {{ __('Sale price cannot be below purchase price') }}
+                                </div>
+                            </div>
+
+                            {{-- Variant-Wise Pricing (Health & Beauty: 25mg, 50mg, 100mg / ml / g / Size) --}}
+                            <div class="mt-3 col-md-12">
+                                <input type="hidden" name="price_variants_submitted" value="1">
+                                <div class="p-3" style="background: #f8fafc; border-radius: 8px; border: 1px solid #cbd5e1;">
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2" style="gap: 8px;">
+                                        <div>
+                                            <h6 class="fw-bold text-dark mb-0">
+                                                <i class="feather icon-layers mr-1 text-primary"></i> {{ __('Variant-Wise Pricing (Optional — e.g. 25mg, 50mg, 100mg, 100ml)') }}
+                                            </h6>
+                                            <small class="text-muted">{{ __('Add quantity/weight/volume variants under one product title. Price range & selected image update automatically on the website.') }}</small>
+                                        </div>
+                                        <button type="button" class="btn btn-sm btn-primary" id="addPriceVariantBtn">
+                                            <i class="feather icon-plus mr-1"></i> {{ __('Add Variant') }}
+                                        </button>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-sm bg-white mb-0" id="priceVariantsTable">
+                                            <thead class="thead-light">
+                                                <tr>
+                                                    <th style="min-width:130px;">{{ __('Variant / Qty *') }}</th>
+                                                    <th style="min-width:110px;">{{ __('Regular Price') }}</th>
+                                                    <th style="min-width:110px;">{{ __('Flat Disc (TK)') }}</th>
+                                                    <th style="min-width:110px;">{{ __('Final Price') }}</th>
+                                                    <th style="min-width:85px;">{{ __('Stock') }}</th>
+                                                    <th style="min-width:120px;">{{ __('Color (Opt)') }}</th>
+                                                    <th style="min-width:200px;">{{ __('Variant Image (Opt)') }}</th>
+                                                    <th style="width:46px;" class="text-center">#</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="priceVariantsBody">
+                                                @foreach(($priceVariants ?? collect()) as $vIdx => $pv)
+                                                    <tr class="pv-row">
+                                                        <td>
+                                                            <input type="hidden" name="price_variants[{{ $vIdx }}][id]" value="{{ $pv->id }}">
+                                                            <input type="hidden" name="price_variants[{{ $vIdx }}][existing_image]" value="{{ $pv->image }}">
+                                                            <input type="hidden" name="price_variants[{{ $vIdx }}][remove_image]" value="0" class="pv-remove-img-flag">
+                                                            <input type="text" name="price_variants[{{ $vIdx }}][label]" class="form-control form-control-sm" value="{{ $pv->label }}" placeholder="e.g. 25mg, 50ml" required>
+                                                        </td>
+                                                        <td><input type="number" step="any" min="0" name="price_variants[{{ $vIdx }}][regular_price]" class="form-control form-control-sm pv-regular" value="{{ $pv->regular_price }}"></td>
+                                                        <td><input type="number" step="any" min="0" name="price_variants[{{ $vIdx }}][discount]" class="form-control form-control-sm pv-discount" value="{{ $pv->discount }}"></td>
+                                                        <td><input type="number" step="any" name="price_variants[{{ $vIdx }}][sale_price]" class="form-control form-control-sm pv-sale bg-light" value="{{ number_format($pv->sale_price, 2, '.', '') }}" readonly></td>
+                                                        <td><input type="number" min="0" name="price_variants[{{ $vIdx }}][stock]" class="form-control form-control-sm" value="{{ $pv->stock }}"></td>
+                                                        <td>
+                                                            <select name="price_variants[{{ $vIdx }}][color_id]" class="form-control form-control-sm">
+                                                                <option value="">-- {{ __('Any') }} --</option>
+                                                                @foreach($colors as $c)
+                                                                    <option value="{{ $c->id }}" {{ $pv->color_id == $c->id ? 'selected' : '' }}>{{ $c->color }}</option>
+                                                                @endforeach
+                                                            </select>
+                                                        </td>
+                                                        <td>
+                                                            <div class="d-flex align-items-center flex-wrap" style="gap:6px;">
+                                                                <input type="file" name="price_variants[{{ $vIdx }}][image]" class="form-control-file pv-img-input" accept="image/avif,image/webp,image/*" style="max-width:130px;font-size:11px;">
+                                                                @if($pv->image_url)
+                                                                    <span class="pv-existing-wrap" style="position:relative;display:inline-block;">
+                                                                        <img class="pv-img-preview" src="{{ $pv->image_url }}" style="width:36px;height:36px;object-fit:cover;border-radius:4px;border:1px solid #ddd;">
+                                                                        <button type="button" class="pv-clear-existing-img" title="{{ __('Remove') }}" style="position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;border:none;background:#e11d48;color:#fff;font-size:10px;line-height:1;padding:0;cursor:pointer;">&times;</button>
+                                                                    </span>
+                                                                @else
+                                                                    <img class="pv-img-preview" src="" style="display:none;width:36px;height:36px;object-fit:cover;border-radius:4px;border:1px solid #ddd;">
+                                                                @endif
+                                                            </div>
+                                                        </td>
+                                                        <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger pv-remove-row" title="{{ __('Remove') }}">&times;</button></td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <small id="noVariantsHint" class="text-muted d-block mt-2" style="{{ ($priceVariants ?? collect())->isNotEmpty() ? 'display:none!important;' : '' }}">{{ __('No variants added yet. Click "+ Add Variant" for products like 25mg / 50mg / 100mg.') }}</small>
                                 </div>
                             </div>
                             {{-- status --}}
@@ -699,20 +772,9 @@
 
         function calculateDiscount() {
             let sale = parseFloat(document.getElementById('selling_price').value) || 0;
-            let discountVal = document.getElementById('discount').value.toString();
-            let discount = 0;
-
-            if (discountVal.includes('%')) {
-                let percent = parseFloat(discountVal.replace('%', '')) || 0;
-                discount = (sale * percent) / 100;
-            } else {
-                discount = parseFloat(discountVal) || 0;
-            }
-
-            let finalPrice = sale - discount;
-            if (finalPrice < 0) {
-                finalPrice = 0;
-            }
+            let rawDisc = (document.getElementById('discount').value || '').toString().replace(/[% ,]/g, '');
+            let discount = Math.max(0, parseFloat(rawDisc) || 0);
+            let finalPrice = Math.max(0, sale - discount);
             document.getElementById('discount_price').value = finalPrice.toFixed(2);
         }
     </script>
@@ -820,18 +882,106 @@
                 $('#description, #specifications').summernote({
                     placeholder: '{{ __("Enter details...") }}',
                     tabsize: 2,
-                    height: 150,
+                    height: 180,
                     toolbar: [
                         ['style', ['style']],
-                        ['font', ['bold', 'underline', 'clear']],
+                        ['font', ['bold', 'italic', 'underline', 'strikethrough', 'clear']],
+                        ['fontsize', ['fontsize']],
                         ['color', ['color']],
                         ['para', ['ul', 'ol', 'paragraph']],
                         ['table', ['table']],
                         ['insert', ['link', 'picture']],
                         ['view', ['fullscreen', 'codeview']]
-                    ]
+                    ],
+                    callbacks: {
+                        onPaste: function(e) {
+                            var clipboard = ((e.originalEvent || e).clipboardData || window.clipboardData);
+                            if (!clipboard) return;
+                            var text = clipboard.getData('text/plain');
+                            if (!text) return;
+                            e.preventDefault();
+                            var clean = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n');
+                            var lines = clean.split('\n');
+                            var fragHtml = '';
+                            for (var i = 0; i < lines.length; i++) {
+                                var escaped = $('<div>').text(lines[i].trim()).html();
+                                if (escaped === '') continue;
+                                fragHtml += (fragHtml ? '<br>' : '') + escaped;
+                            }
+                            if (fragHtml) {
+                                document.execCommand('insertHTML', false, fragHtml);
+                            }
+                        }
+                    }
                 });
             }
+
+            // Variant-Wise Pricing Repeater (Edit Form)
+            var variantColorsOptions = @json($colors->map(fn($c) => ['id' => $c->id, 'name' => $c->color])->values());
+            var variantRowIndex = {{ ($priceVariants ?? collect())->count() }};
+
+            function buildColorSelectOptions() {
+                var opts = '<option value="">-- {{ __("Any") }} --</option>';
+                variantColorsOptions.forEach(function(c) {
+                    opts += '<option value="' + c.id + '">' + $('<div>').text(c.name).html() + '</option>';
+                });
+                return opts;
+            }
+
+            function refreshNoVariantHint() {
+                var count = $('#priceVariantsBody tr').length;
+                if (count === 0) {
+                    $('#noVariantsHint').attr('style', '');
+                } else {
+                    $('#noVariantsHint').attr('style', 'display:none !important;');
+                }
+            }
+
+            function recalcVariantRow($row) {
+                var reg = parseFloat($row.find('.pv-regular').val()) || 0;
+                var disc = Math.max(0, parseFloat(($row.find('.pv-discount').val() || '').toString().replace(/[% ,]/g, '')) || 0);
+                $row.find('.pv-sale').val(Math.max(0, reg - disc).toFixed(2));
+            }
+
+            $('#addPriceVariantBtn').on('click', function() {
+                var idx = variantRowIndex++;
+                var html = '<tr class="pv-row">'
+                    + '<td><input type="text" name="price_variants[' + idx + '][label]" class="form-control form-control-sm" placeholder="e.g. 25mg, 50ml" required></td>'
+                    + '<td><input type="number" step="any" min="0" name="price_variants[' + idx + '][regular_price]" class="form-control form-control-sm pv-regular" placeholder="0.00"></td>'
+                    + '<td><input type="number" step="any" min="0" name="price_variants[' + idx + '][discount]" class="form-control form-control-sm pv-discount" value="0" placeholder="0.00"></td>'
+                    + '<td><input type="number" step="any" name="price_variants[' + idx + '][sale_price]" class="form-control form-control-sm pv-sale bg-light" readonly placeholder="0.00"></td>'
+                    + '<td><input type="number" min="0" name="price_variants[' + idx + '][stock]" class="form-control form-control-sm" placeholder="Opt"></td>'
+                    + '<td><select name="price_variants[' + idx + '][color_id]" class="form-control form-control-sm">' + buildColorSelectOptions() + '</select></td>'
+                    + '<td><div class="d-flex align-items-center" style="gap:6px;"><input type="file" name="price_variants[' + idx + '][image]" class="form-control-file pv-img-input" accept="image/avif,image/webp,image/*" style="max-width:130px;font-size:11px;"><img class="pv-img-preview" src="" style="display:none;width:36px;height:36px;object-fit:cover;border-radius:4px;border:1px solid #ddd;"></div></td>'
+                    + '<td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger pv-remove-row" title="{{ __("Remove") }}">&times;</button></td>'
+                    + '</tr>';
+                $('#priceVariantsBody').append(html);
+                refreshNoVariantHint();
+            });
+
+            $(document).on('input', '.pv-regular, .pv-discount', function() {
+                recalcVariantRow($(this).closest('tr'));
+            });
+            $(document).on('click', '.pv-remove-row', function() {
+                $(this).closest('tr').remove();
+                refreshNoVariantHint();
+            });
+            $(document).on('click', '.pv-clear-existing-img', function() {
+                var $tr = $(this).closest('tr');
+                $tr.find('.pv-remove-img-flag').val('1');
+                $(this).closest('.pv-existing-wrap').remove();
+            });
+            $(document).on('change', '.pv-img-input', function() {
+                var $img = $(this).closest('td').find('.pv-img-preview');
+                if (this.files && this.files[0]) {
+                    var reader = new FileReader();
+                    reader.onload = function(ev) { $img.attr('src', ev.target.result).show(); };
+                    reader.readAsDataURL(this.files[0]);
+                } else {
+                    $img.hide().attr('src', '');
+                }
+            });
+            refreshNoVariantHint();
 
             // Attach input/change event listeners for all price & discount fields
             $('#purchase_price, #selling_price, #discount_price, #discount').on('input change', function() {

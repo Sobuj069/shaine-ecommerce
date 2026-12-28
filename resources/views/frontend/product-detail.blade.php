@@ -44,9 +44,13 @@
                 <!-- Main Display Image (1080×1080 square + Hover Zoom + Click Lightbox) -->
                 <div id="detailImgZoomBox" class="pd-main-img-box" onclick="openImageLightbox()">
                     <img id="detailMainImg" src="{{ $galleryImages[0] }}" alt="{{ $product['name'] }}" class="pd-main-img">
-                    @if(isset($product['discount']) && $product['discount'] > 0)
-                        <span class="discount-badge pd-discount-badge">-{{ $product['discount'] }}%</span>
-                    @endif
+                    @php
+                        $initFlatDisc = (float) ($product['flat_discount'] ?? max(0, ($product['original_price'] ?? 0) - ($product['price'] ?? 0)));
+                        $priceVariantsList = $product['price_variants'] ?? [];
+                        $hasPriceVariants = !empty($priceVariantsList);
+                        $hasPriceRange = !empty($product['has_price_range']);
+                    @endphp
+                    <span id="detailDiscountBadge" class="discount-badge pd-discount-badge" style="{{ $initFlatDisc > 0 ? '' : 'display:none;' }}">-{{ currency_symbol() }} {{ number_format($initFlatDisc, 0) }}</span>
                     <span class="pd-zoom-hint">
                         <i class="fa-solid fa-magnifying-glass-plus"></i>
                         <span class="pd-zoom-text-desktop">Hover / Click to Zoom</span>
@@ -70,22 +74,55 @@
                 <span style="color: #2E7D32; font-weight: 700;"><i class="fa-solid fa-circle-check"></i> In Stock</span>
             </div>
 
-            <!-- Flash Sale Price Strip -->
+            <!-- Flash Sale Price Strip (Flat Discount + Dynamic Variant Price Range) -->
             <div class="pd-price-strip">
+                @if($hasPriceRange)
+                    <div id="detailPriceRangeHint" style="font-size: 11.5px; font-weight: 700; color: #555; margin-bottom: 4px;">
+                        Price Range: <span style="color: #111;">{{ currency_symbol() }} {{ number_format($product['price_min'], 2) }} – {{ currency_symbol() }} {{ number_format($product['price_max'], 2) }}</span>
+                    </div>
+                @endif
                 <div class="pd-price-top">
                     <div class="pd-price-values">
-                        <span class="pd-current-price">{{ currency_symbol() }} {{ number_format($product['price'], 2) }}</span>
-                        <span class="pd-orig-price">{{ currency_symbol() }} {{ number_format($product['original_price'], 2) }}</span>
-                        <span class="discount-badge" style="position: static;">-{{ $product['discount'] }}% OFF</span>
+                        <span class="pd-current-price" id="detailCurrentPrice">{{ currency_symbol() }} {{ number_format($product['price'], 2) }}</span>
+                        <span class="pd-orig-price" id="detailOrigPrice" style="{{ $initFlatDisc > 0 ? '' : 'display:none;' }}">{{ currency_symbol() }} {{ number_format($product['original_price'], 2) }}</span>
+                        <span class="discount-badge" id="detailFlatDiscTag" style="position: static; {{ $initFlatDisc > 0 ? '' : 'display:none;' }}">SAVE {{ currency_symbol() }} {{ number_format($initFlatDisc, 0) }}</span>
                     </div>
                     <div style="font-size: 11px; font-weight: 800; color: #FA2C19; text-transform: uppercase; white-space: nowrap;">
-                        ⚡ FLASH DEAL
+                        ⚡ FLAT DEAL
                     </div>
                 </div>
-                <div style="font-size: 11px; color: #9A6700; font-weight: 600;">
-                    🪙 Buy now and earn <strong>+{{ floor($product['price']) }} {{ get_setting('com_name') ?: 'FAST IT' }} VIP Points</strong>
+                <div id="detailVariantSummary" style="font-size: 11px; color: #555; font-weight: 600; {{ $hasPriceVariants ? '' : 'display:none;' }}">
+                    Selected Variant: <strong id="detailSelectedVariantText">{{ $hasPriceVariants ? $priceVariantsList[0]['label'] : '' }}</strong>
+                    <span id="detailVariantStockText" style="margin-left: 8px; color: #2E7D32;"></span>
                 </div>
             </div>
+
+            <!-- Volume / Weight / Quantity Price Variants (Health & Beauty e.g. 25mg, 50mg, 100mg) -->
+            @if($hasPriceVariants)
+            <div style="margin-bottom: 18px;">
+                <div style="font-size: 12px; font-weight: 700; margin-bottom: 8px;">
+                    Select Variant / Volume: <span id="chosenVariantLabel" style="font-weight: 600; color: var(--shein-red);">{{ $priceVariantsList[0]['label'] }}</span>
+                </div>
+                <div class="pd-variant-pills" id="detailVariantPills">
+                    @foreach($priceVariantsList as $vIdx => $pv)
+                        <button type="button"
+                                class="pd-variant-pill {{ $vIdx === 0 ? 'active' : '' }}"
+                                data-variant-id="{{ $pv['id'] }}"
+                                data-label="{{ $pv['label'] }}"
+                                data-regular="{{ $pv['regular_price'] }}"
+                                data-discount="{{ $pv['discount'] }}"
+                                data-sale="{{ $pv['sale_price'] }}"
+                                data-stock="{{ $pv['stock'] ?? '' }}"
+                                data-color-id="{{ $pv['color_id'] ?? '' }}"
+                                data-image="{{ $pv['image'] ?? '' }}"
+                                onclick="selectPriceVariant(this)">
+                            <span class="pv-pill-label">{{ $pv['label'] }}</span>
+                            <span class="pv-pill-price">{{ currency_symbol() }} {{ number_format($pv['sale_price'], 0) }}</span>
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+            @endif
 
             <!-- Color Options -->
             <div style="margin-bottom: 18px;">
@@ -97,6 +134,7 @@
                         @foreach($colorVariants as $cv)
                             @if(!empty($cv['image']))
                                 <div class="color-dot color-swatch-card"
+                                     data-color-id="{{ $cv['id'] ?? '' }}"
                                      data-color-name="{{ $cv['name'] }}"
                                      data-color-image="{{ $cv['image'] }}"
                                      data-color-images='@json($cv['images'])'
@@ -107,6 +145,7 @@
                                 </div>
                             @else
                                 <span class="color-dot"
+                                      data-color-id="{{ $cv['id'] ?? '' }}"
                                       data-color-name="{{ $cv['name'] }}"
                                       data-color-image=""
                                       data-color-images="[]"
@@ -265,8 +304,11 @@
                         <button type="button" class="wishlist-btn" data-id="{{ $rel['id'] }}" onclick="toggleWishlist({{ json_encode($rel) }})">
                             <i class="fa-regular fa-heart"></i>
                         </button>
-                        @if(isset($rel['discount']) && $rel['discount'] > 0)
-                            <span class="discount-badge">-{{ $rel['discount'] }}%</span>
+                        @php
+                            $relFlat = (float) ($rel['flat_discount'] ?? max(0, ($rel['original_price'] ?? 0) - ($rel['price'] ?? 0)));
+                        @endphp
+                        @if($relFlat > 0)
+                            <span class="discount-badge">-{{ currency_symbol() }} {{ number_format($relFlat, 0) }}</span>
                         @endif
                         <div class="quick-add-trigger" onclick="openQuickModal({{ json_encode($rel) }})">
                             <i class="fa-solid fa-bag-shopping"></i> QUICK ADD
@@ -276,8 +318,14 @@
                         <div class="product-brand">{{ $rel['brand'] }}</div>
                         <a href="{{ route('frontend.product', $rel['id']) }}" class="product-title">{{ $rel['name'] }}</a>
                         <div class="product-pricing">
-                            <span class="current-price is-sale-price">{{ currency_symbol() }} {{ number_format($rel['price'], 2) }}</span>
-                            <span class="original-price">{{ currency_symbol() }} {{ number_format($rel['original_price'], 2) }}</span>
+                            @if(!empty($rel['has_price_range']))
+                                <span class="current-price is-sale-price">{{ currency_symbol() }} {{ number_format($rel['price_min'], 0) }} – {{ number_format($rel['price_max'], 0) }}</span>
+                            @else
+                                <span class="current-price is-sale-price">{{ currency_symbol() }} {{ number_format($rel['price'], 2) }}</span>
+                                @if($relFlat > 0)
+                                    <span class="original-price">{{ currency_symbol() }} {{ number_format($rel['original_price'], 2) }}</span>
+                                @endif
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -354,16 +402,106 @@
 
 @push('scripts')
 <script>
+    const baseProductData = @json($product);
+    const productPriceVariants = @json($product['price_variants'] ?? []);
+    let selectedVariant = productPriceVariants.length ? productPriceVariants[0] : null;
     let selectedSize = "{{ $product['sizes'][0] ?? 'M' }}";
     let selectedColor = @json($hasRichColors ? $colorVariants[0]['name'] : ($product['colors'][0] ?? 'Standard'));
     let selectedColorImage = @json($hasRichColors && !empty($colorVariants[0]['image']) ? $colorVariants[0]['image'] : ($galleryImages[0] ?? ''));
     const allGalleryImages = @json($galleryImages);
     let detailQty = 1;
 
+    function formatMoney(val) {
+        return Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function applyPriceDisplay(salePrice, regularPrice, flatDisc, variantLabel, stockVal) {
+        const curEl = document.getElementById('detailCurrentPrice');
+        const origEl = document.getElementById('detailOrigPrice');
+        const tagEl = document.getElementById('detailFlatDiscTag');
+        const imgBadge = document.getElementById('detailDiscountBadge');
+        const varLabel = document.getElementById('chosenVariantLabel');
+        const varText = document.getElementById('detailSelectedVariantText');
+        const stockText = document.getElementById('detailVariantStockText');
+
+        if (curEl) curEl.innerText = CURRENCY + ' ' + formatMoney(salePrice);
+        const showDisc = flatDisc > 0.001;
+        if (origEl) {
+            origEl.innerText = CURRENCY + ' ' + formatMoney(regularPrice);
+            origEl.style.display = showDisc ? 'inline' : 'none';
+        }
+        if (tagEl) {
+            tagEl.innerText = 'SAVE ' + CURRENCY + ' ' + Math.round(flatDisc);
+            tagEl.style.display = showDisc ? 'inline-block' : 'none';
+        }
+        if (imgBadge) {
+            imgBadge.innerText = '-' + CURRENCY + ' ' + Math.round(flatDisc);
+            imgBadge.style.display = showDisc ? 'inline-block' : 'none';
+        }
+        if (variantLabel) {
+            if (varLabel) varLabel.innerText = variantLabel;
+            if (varText) varText.innerText = variantLabel;
+        }
+        if (stockText) {
+            if (stockVal !== '' && stockVal !== null && stockVal !== undefined) {
+                const sNum = parseInt(stockVal, 10);
+                stockText.innerText = sNum > 0 ? '• ' + sNum + ' in stock' : '• Out of stock';
+                stockText.style.color = sNum > 0 ? '#2E7D32' : '#dc2626';
+            } else {
+                stockText.innerText = '';
+            }
+        }
+    }
+
+    function selectPriceVariant(btn) {
+        document.querySelectorAll('#detailVariantPills .pd-variant-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const label = btn.dataset.label || '';
+        const regular = parseFloat(btn.dataset.regular) || 0;
+        const disc = Math.max(0, parseFloat(btn.dataset.discount) || 0);
+        const sale = Math.max(0, parseFloat(btn.dataset.sale) || 0);
+        const stock = btn.dataset.stock;
+        const img = btn.dataset.image || '';
+
+        selectedVariant = {
+            id: btn.dataset.variantId,
+            label: label,
+            regular_price: regular,
+            discount: disc,
+            sale_price: sale,
+            stock: stock,
+            color_id: btn.dataset.colorId || '',
+            image: img
+        };
+
+        applyPriceDisplay(sale, regular, disc, label, stock);
+
+        if (img) {
+            selectedColorImage = img;
+            document.getElementById('detailMainImg').src = img;
+            // Highlight matching thumbnail if present
+            document.querySelectorAll('#productThumbList .p-thumb').forEach(t => {
+                t.classList.toggle('active', t.src === img || t.getAttribute('src') === img);
+            });
+        }
+        showToast('Variant selected: ' + label + ' — ' + CURRENCY + ' ' + formatMoney(sale));
+    }
+
     function changeMainImg(src, thumb) {
         document.getElementById('detailMainImg').src = src;
         document.querySelectorAll('.p-thumb').forEach(t => t.classList.remove('active'));
         if (thumb) thumb.classList.add('active');
+        // If clicked image matches a price variant, sync price automatically!
+        if (productPriceVariants.length) {
+            const matched = productPriceVariants.find(v => v.image && (v.image === src || src.endsWith(v.image)));
+            if (matched) {
+                const btn = document.querySelector('#detailVariantPills .pd-variant-pill[data-variant-id="' + matched.id + '"]');
+                if (btn && !btn.classList.contains('active')) {
+                    selectPriceVariant(btn);
+                }
+            }
+        }
     }
 
     function renderThumbnails(images) {
@@ -391,28 +529,44 @@
         document.getElementById('detailQtyVal').innerText = detailQty;
     }
 
+    function buildDetailCartItem() {
+        const item = Object.assign({}, baseProductData);
+        if (selectedVariant) {
+            item.price = parseFloat(selectedVariant.sale_price);
+            item.original_price = parseFloat(selectedVariant.regular_price);
+            item.name = baseProductData.name + ' (' + selectedVariant.label + ')';
+            if (selectedVariant.image) {
+                item.image_primary = selectedVariant.image;
+            }
+        }
+        return item;
+    }
+
     function addDetailToBag() {
-        const item = @json($product);
+        const item = buildDetailCartItem();
+        const sizeLabel = selectedVariant ? selectedVariant.label : selectedSize;
         for (let i = 0; i < detailQty; i++) {
-            addToBag(item, selectedSize, selectedColor, selectedColorImage || item.image_primary);
+            addToBag(item, sizeLabel, selectedColor, selectedColorImage || item.image_primary);
         }
     }
 
     function buyNowDetail() {
-        const item = @json($product);
+        const item = buildDetailCartItem();
         const colorName = selectedColor || 'Standard';
+        const sizeLabel = selectedVariant ? selectedVariant.label : selectedSize;
         const img = selectedColorImage || item.image_primary || item.image || item.img;
-        const matchIndex = sheinCart.findIndex(c => c.id === item.id && c.size === selectedSize && (c.color || 'Standard') === colorName);
+        const matchIndex = sheinCart.findIndex(c => c.id === item.id && c.size === sizeLabel && (c.color || 'Standard') === colorName);
         if (matchIndex > -1) {
             sheinCart[matchIndex].qty += detailQty;
             sheinCart[matchIndex].image = img;
+            sheinCart[matchIndex].price = parseFloat(item.price);
         } else {
             sheinCart.push({
                 id: item.id,
                 name: item.name,
                 price: parseFloat(item.price),
                 image: img,
-                size: selectedSize,
+                size: sizeLabel,
                 color: colorName,
                 qty: detailQty
             });
@@ -450,6 +604,16 @@
         } else if (colorImg) {
             selectedColorImage = colorImg;
             document.getElementById('detailMainImg').src = colorImg;
+        }
+
+        // Sync price variant if a variant belongs to this color
+        const colorId = el.dataset.colorId || '';
+        if (colorId && productPriceVariants.length) {
+            const matchedVar = productPriceVariants.find(v => String(v.color_id || '') === String(colorId));
+            if (matchedVar) {
+                const vBtn = document.querySelector('#detailVariantPills .pd-variant-pill[data-variant-id="' + matchedVar.id + '"]');
+                if (vBtn) selectPriceVariant(vBtn);
+            }
         }
 
         showToast('Color selected: ' + colorName);
@@ -864,12 +1028,36 @@
         box-sizing: border-box;
     }
 
+    .pd-variant-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pd-variant-pill {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 14px;
+        border: 1.5px solid #d1d5db;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #222;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        min-width: 72px;
+    }
+    .pd-variant-pill:hover { border-color: #111; }
+    .pd-variant-pill.active { border-color: #FA2C19; background: #FFF5F5; color: #FA2C19; box-shadow: 0 0 0 1px #FA2C19; }
+    .pv-pill-label { font-size: 12.5px; font-weight: 800; line-height: 1.2; }
+    .pv-pill-price { font-size: 11px; font-weight: 600; color: #666; margin-top: 2px; }
+    .pd-variant-pill.active .pv-pill-price { color: #FA2C19; }
+
     .product-rich-content { overflow-x: auto; word-break: break-word; }
     .product-rich-content img { max-width: 100%; height: auto; }
+    .product-rich-content p { margin: 0 0 8px 0; }
     .product-rich-content table { width: 100%; border-collapse: collapse; margin: 10px 0; }
     .product-rich-content table th, .product-rich-content table td { border: 1px solid #e5e7eb; padding: 8px 12px; text-align: left; }
     .product-rich-content table th { background: #f8fafc; font-weight: 700; }
-    .product-rich-content ul, .product-rich-content ol { padding-left: 20px; margin: 8px 0; }
+    .product-rich-content ul { list-style: disc !important; padding-left: 22px !important; margin: 8px 0 !important; }
+    .product-rich-content ol { list-style: decimal !important; padding-left: 22px !important; margin: 8px 0 !important; }
+    .product-rich-content li { display: list-item !important; margin-bottom: 4px; }
 
     /* Tablet & Mobile Layout */
     @media (max-width: 900px) {

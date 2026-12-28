@@ -25,19 +25,25 @@ class HomeController extends Controller
         // Dynamic Store Sections & Products from Database
         $storeSections = \App\Models\StoreSection::active()->get()->keyBy('key');
 
-        $superDeals = \App\Models\Product::websiteVisible()->where('section', 'super_deals')->orderBy('id', 'asc')->take(6)->get();
+        $hasVariantsTable = \Illuminate\Support\Facades\Schema::hasTable('product_price_variants');
+        $productRelations = ['category', 'subCategory'];
+        if ($hasVariantsTable) {
+            $productRelations[] = 'priceVariants.color';
+        }
+
+        $superDeals = \App\Models\Product::websiteVisible()->with($hasVariantsTable ? ['priceVariants'] : [])->where('section', 'super_deals')->orderBy('id', 'asc')->take(6)->get();
         if ($superDeals->count() < 3) {
-            $extra = \App\Models\Product::websiteVisible()->where('section', '!=', 'trends')->orderBy('id', 'asc')->take(3 - $superDeals->count())->get();
+            $extra = \App\Models\Product::websiteVisible()->with($hasVariantsTable ? ['priceVariants'] : [])->where('section', '!=', 'trends')->orderBy('id', 'asc')->take(3 - $superDeals->count())->get();
             $superDeals = $superDeals->concat($extra);
         }
 
-        $trends = \App\Models\Product::websiteVisible()->where('section', 'trends')->orderBy('id', 'asc')->take(6)->get();
+        $trends = \App\Models\Product::websiteVisible()->with($hasVariantsTable ? ['priceVariants'] : [])->where('section', 'trends')->orderBy('id', 'asc')->take(6)->get();
         if ($trends->count() < 3) {
-            $extra = \App\Models\Product::websiteVisible()->where('section', '!=', 'super_deals')->orderBy('id', 'asc')->take(3 - $trends->count())->get();
+            $extra = \App\Models\Product::websiteVisible()->with($hasVariantsTable ? ['priceVariants'] : [])->where('section', '!=', 'super_deals')->orderBy('id', 'asc')->take(3 - $trends->count())->get();
             $trends = $trends->concat($extra);
         }
 
-        $dbProducts = \App\Models\Product::websiteVisible()->with(['category', 'subCategory'])
+        $dbProducts = \App\Models\Product::websiteVisible()->with($productRelations)
             ->where(function($q) {
                 $q->whereNull('section')
                   ->orWhere('section', 'featured')
@@ -48,7 +54,7 @@ class HomeController extends Controller
             ->take(50)
             ->get();
         if ($dbProducts->isEmpty()) {
-            $dbProducts = \App\Models\Product::websiteVisible()->with(['category', 'subCategory'])->orderBy('id', 'asc')->take(50)->get();
+            $dbProducts = \App\Models\Product::websiteVisible()->with($productRelations)->orderBy('id', 'asc')->take(50)->get();
         }
 
         return view('frontend.home', compact(
@@ -151,7 +157,59 @@ class HomeController extends Controller
             $sizes = ['S', 'M', 'L', 'XL'];
         }
 
+        // Build volume/weight/size price variants (e.g. 25mg, 50mg, 100mg)
+        $priceVariantsRaw = collect();
+        if ($dbProduct->relationLoaded('priceVariants')) {
+            $priceVariantsRaw = $dbProduct->priceVariants;
+        } elseif (\Illuminate\Support\Facades\Schema::hasTable('product_price_variants')) {
+            $priceVariantsRaw = $dbProduct->priceVariants()->with('color')->get();
+        }
+
+        $priceVariants = [];
+        foreach ($priceVariantsRaw as $pv) {
+            $vImg = $pv->image_url;
+            if ($vImg && !in_array($vImg, $galleryImages, true)) {
+                $galleryImages[] = $vImg;
+            }
+            $vReg = (float) $pv->regular_price;
+            $vDisc = max(0, (float) $pv->discount);
+            $vSale = max(0, (float) $pv->sale_price);
+            $priceVariants[] = [
+                'id' => $pv->id,
+                'label' => $pv->label,
+                'regular_price' => $vReg,
+                'discount' => $vDisc,
+                'sale_price' => $vSale,
+                'stock' => $pv->stock,
+                'color_id' => $pv->color_id,
+                'color_name' => $pv->color?->color,
+                'image' => $vImg,
+            ];
+        }
+
         $hoverImage = count($galleryImages) > 1 ? $galleryImages[1] : $galleryImages[0];
+
+        $baseSale = (float) $dbProduct->selling_price;
+        $baseOrig = (float) ($dbProduct->dis_selling_price ?: $baseSale);
+        $baseFlatDiscount = max(0, (float) ($dbProduct->discount ?: ($baseOrig - $baseSale)));
+
+        if (!empty($priceVariants)) {
+            $salePrices = array_column($priceVariants, 'sale_price');
+            $priceMin = (float) min($salePrices);
+            $priceMax = (float) max($salePrices);
+            $hasPriceRange = abs($priceMax - $priceMin) > 0.001;
+            $firstVar = $priceVariants[0];
+            $displaySale = (float) $firstVar['sale_price'];
+            $displayOrig = (float) $firstVar['regular_price'];
+            $displayFlatDisc = max(0, (float) $firstVar['discount']);
+        } else {
+            $priceMin = $baseSale;
+            $priceMax = $baseSale;
+            $hasPriceRange = false;
+            $displaySale = $baseSale;
+            $displayOrig = $baseOrig;
+            $displayFlatDisc = $baseFlatDiscount;
+        }
         
         return [
             'id' => $dbProduct->id,
@@ -164,9 +222,14 @@ class HomeController extends Controller
             'child_category_id' => $dbProduct->child_category_id,
             'child_category_name' => $dbProduct->childCategory?->name,
             'brand' => $brandName,
-            'price' => (float)$dbProduct->selling_price,
-            'original_price' => (float)($dbProduct->dis_selling_price ?: round($dbProduct->selling_price * 1.35, 2)),
-            'discount' => $dbProduct->discount ? (int)$dbProduct->discount : 20,
+            'price' => $displaySale,
+            'original_price' => $displayOrig,
+            'discount' => $displayFlatDisc,
+            'flat_discount' => $displayFlatDisc,
+            'price_min' => $priceMin,
+            'price_max' => $priceMax,
+            'has_price_range' => $hasPriceRange,
+            'price_variants' => $priceVariants,
             'rating' => 4.90,
             'reviews_count' => 1250,
             'sold_count' => '5.2k',
@@ -233,8 +296,12 @@ class HomeController extends Controller
     {
         $categories = $this->getCategories();
         
+        $catRelations = ['category', 'subCategory', 'childCategory', 'brand', 'productImages.color', 'product_variations.color', 'product_variations.size'];
+        if (\Illuminate\Support\Facades\Schema::hasTable('product_price_variants')) {
+            $catRelations[] = 'priceVariants.color';
+        }
         $dbProducts = \App\Models\Product::websiteVisible()
-            ->with(['category', 'subCategory', 'childCategory', 'brand', 'productImages.color', 'product_variations.color', 'product_variations.size'])
+            ->with($catRelations)
             ->get()
             ->map(function($p) {
                 return $this->formatProductModel($p);
@@ -325,7 +392,7 @@ class HomeController extends Controller
     public function product($id)
     {
         $categories = $this->getCategories();
-        $dbProduct = \App\Models\Product::with([
+        $detailRelations = [
             'category',
             'subCategory',
             'childCategory',
@@ -333,7 +400,11 @@ class HomeController extends Controller
             'productImages.color',
             'product_variations.color',
             'product_variations.size',
-        ])->find($id);
+        ];
+        if (\Illuminate\Support\Facades\Schema::hasTable('product_price_variants')) {
+            $detailRelations[] = 'priceVariants.color';
+        }
+        $dbProduct = \App\Models\Product::with($detailRelations)->find($id);
 
         if ($dbProduct && !$dbProduct->show_on_website) {
             abort(404);
@@ -342,7 +413,7 @@ class HomeController extends Controller
         if ($dbProduct) {
             $product = $this->formatProductModel($dbProduct);
             $relatedProducts = \App\Models\Product::websiteVisible()
-                ->with(['category', 'subCategory', 'childCategory', 'brand', 'productImages.color', 'product_variations.color', 'product_variations.size'])
+                ->with($detailRelations)
                 ->where('id', '!=', $dbProduct->id)
                 ->take(6)
                 ->get()
@@ -369,7 +440,11 @@ class HomeController extends Controller
         $query = $request->get('q', '');
         $categories = $this->getCategories();
 
-        $dbProducts = \App\Models\Product::websiteVisible()->with(['category', 'subCategory', 'brand'])->get()->map(function($p) {
+        $searchRelations = ['category', 'subCategory', 'brand'];
+        if (\Illuminate\Support\Facades\Schema::hasTable('product_price_variants')) {
+            $searchRelations[] = 'priceVariants.color';
+        }
+        $dbProducts = \App\Models\Product::websiteVisible()->with($searchRelations)->get()->map(function($p) {
             return $this->formatProductModel($p);
         })->toArray();
 

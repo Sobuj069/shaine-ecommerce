@@ -195,9 +195,12 @@
                                     <i class="fa-regular fa-heart"></i>
                                 </button>
 
-                                <!-- Discount Tag -->
-                                @if(isset($prod['discount']) && $prod['discount'] > 0)
-                                    <span class="discount-badge">-{{ $prod['discount'] }}%</span>
+                                <!-- Discount Tag (Flat TK) -->
+                                @php
+                                    $prodFlatDisc = (float) ($prod['flat_discount'] ?? max(0, ($prod['original_price'] ?? 0) - ($prod['price'] ?? 0)));
+                                @endphp
+                                @if($prodFlatDisc > 0)
+                                    <span class="discount-badge">-{{ currency_symbol() }} {{ number_format($prodFlatDisc, 0) }}</span>
                                 @endif
 
                                 <!-- Quick Add -->
@@ -231,9 +234,15 @@
                                 </a>
 
                                 <div class="product-pricing">
-                                    <span class="current-price is-sale-price">{{ currency_symbol() }} {{ number_format($prod['price'], 2) }}</span>
-                                    <span class="original-price">{{ currency_symbol() }} {{ number_format($prod['original_price'], 2) }}</span>
-                                    <span class="pct-discount">-{{ $prod['discount'] }}%</span>
+                                    @if(!empty($prod['has_price_range']))
+                                        <span class="current-price is-sale-price">{{ currency_symbol() }} {{ number_format($prod['price_min'], 0) }} – {{ number_format($prod['price_max'], 0) }}</span>
+                                    @else
+                                        <span class="current-price is-sale-price">{{ currency_symbol() }} {{ number_format($prod['price'], 2) }}</span>
+                                        @if($prodFlatDisc > 0)
+                                            <span class="original-price">{{ currency_symbol() }} {{ number_format($prod['original_price'], 2) }}</span>
+                                            <span class="pct-discount">-{{ currency_symbol() }} {{ number_format($prodFlatDisc, 0) }}</span>
+                                        @endif
+                                    @endif
                                 </div>
 
                                 <div class="product-social-proof">

@@ -10,7 +10,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
     <title>{{ get_setting('com_name') }} | Log in</title>
     <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ (!empty(get_setting('system_icon')))?url('uploads/logo/'.get_setting('system_icon')):url('backend/images/no_images.png') }}">
+    @php
+        $loginFavFile = get_setting('system_icon') ?: get_setting('system_logo');
+        $loginFavUrl = (!empty($loginFavFile) && (file_exists(public_path('uploads/logo/' . $loginFavFile)) || file_exists(base_path('uploads/logo/' . $loginFavFile))))
+            ? asset('uploads/logo/' . $loginFavFile)
+            : asset('backend/images/favicon.png');
+    @endphp
+    <link rel="icon" href="{{ $loginFavUrl }}">
+    <link rel="shortcut icon" href="{{ $loginFavUrl }}">
 
     <!-- Tailwind & Assets -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -162,7 +169,7 @@
                 </a>
 
                 <!-- Facebook -->
-                <a href="https://www.facebook.com/fastit.com.bd" target="_blank"
+                <a href="{{ get_setting('social_facebook') ?: url('/') }}" target="_blank" rel="noopener noreferrer"
                     class="px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center space-x-1 sm:space-x-2 font-semibold text-[11px] sm:text-[14px] hover:bg-blue-600 hover:text-white transition-all duration-300 transform hover:-translate-y-1 shadow-sm hover:shadow-blue-500/30 whitespace-nowrap"
                     title="{{ __('Facebook Page') }}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -172,7 +179,7 @@
                 </a>
 
                 <!-- Website -->
-                <a href="https://fastit.com.bd/" target="_blank"
+                <a href="{{ url('/') }}" target="_blank" rel="noopener noreferrer"
                     class="px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center space-x-1 sm:space-x-2 font-semibold text-[11px] sm:text-[14px] hover:bg-[#FF5C00] hover:text-white transition-all duration-300 transform hover:-translate-y-1 shadow-sm hover:shadow-orange-500/30 whitespace-nowrap"
                     title="{{ __('Visit Website') }}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

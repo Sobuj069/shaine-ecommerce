@@ -264,7 +264,7 @@
                                     <span style="font-size: 10px; font-weight: 700; margin-right: 1px;">{{ currency_symbol() }}</span>{{ number_format($sd->selling_price, 2) }}
                                 </div>
                                 <div style="color: #FA2C19; font-size: 10.5px; font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                    {{ $sd->badge ?: ($sd->discount > 0 ? round(($sd->discount / ($sd->dis_selling_price ?: $sd->selling_price)) * 100) . '% OFF' : ($storeSections['super_deals']->badge_text ?? 'Flash Sale')) }}
+                                    {{ $sd->badge ?: ($sd->discount > 0 ? ('SAVE ' . currency_symbol() . ' ' . number_format($sd->discount, 0)) : ($storeSections['super_deals']->badge_text ?? 'Flash Sale')) }}
                                 </div>
                             </div>
                         </div>
@@ -364,8 +364,13 @@
 
                     {{-- Price & Circular Cart Button Row --}}
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 3px;">
-                        <div style="font-size: 14.5px; font-weight: 800; color: {{ $isSale ? '#FA2C19' : '#111111' }}; line-height: 1.1;">
-                            <span style="font-size: 10px; font-weight: 700; margin-right: 1px;">{{ currency_symbol() }}</span>{{ number_format($prod->selling_price, 2) }}
+                        @php $pRange = $prod->price_range; @endphp
+                        <div style="font-size: 14px; font-weight: 800; color: {{ $isSale ? '#FA2C19' : '#111111' }}; line-height: 1.15;">
+                            @if($pRange['has_range'])
+                                <span style="font-size: 10px; font-weight: 700; margin-right: 1px;">{{ currency_symbol() }}</span>{{ number_format($pRange['min'], 0) }}–{{ number_format($pRange['max'], 0) }}
+                            @else
+                                <span style="font-size: 10px; font-weight: 700; margin-right: 1px;">{{ currency_symbol() }}</span>{{ number_format($prod->selling_price, 2) }}
+                            @endif
                         </div>
 
                         {{-- Circular Cart Button --}}

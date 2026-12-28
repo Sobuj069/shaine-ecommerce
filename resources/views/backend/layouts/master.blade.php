@@ -18,7 +18,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
     <title>{{ get_setting('com_name') }} | @yield('page-title')</title>
     <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ (!empty(get_setting('system_icon')))?url('uploads/logo/'.get_setting('system_icon')):url('backend/images/no_images.png') }}">
+    @php
+        $adminFavFile = get_setting('system_icon') ?: get_setting('system_logo');
+        $adminFavUrl = (!empty($adminFavFile) && file_exists(public_path('uploads/logo/' . $adminFavFile)))
+            ? asset('uploads/logo/' . $adminFavFile)
+            : asset('backend/images/favicon.png');
+    @endphp
+    <link rel="icon" href="{{ $adminFavUrl }}">
+    <link rel="shortcut icon" href="{{ $adminFavUrl }}">
     
 
     
@@ -50,6 +57,37 @@
     <script src="{{ asset('backend') }}/js/jquery-ui.js"></script>
     <!-- End script -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        /* Restore rich-text styling inside Summernote after Tailwind Preflight reset */
+        .note-editor.note-frame { border-color: #d1d5db !important; border-radius: 6px !important; overflow: visible !important; }
+        .note-editor .note-toolbar { background: #f8fafc !important; border-bottom: 1px solid #e2e8f0 !important; z-index: 20 !important; padding: 6px 8px !important; }
+        .note-editor .note-dropdown-menu { z-index: 1055 !important; }
+        .note-editor .note-btn { color: #1e293b !important; background: #ffffff !important; border-color: #cbd5e1 !important; }
+        .note-editor .note-btn:hover, .note-editor .note-btn.active { background: #e2e8f0 !important; color: #0f172a !important; }
+        .note-editor .note-editing-area .note-editable {
+            color: #1e293b !important;
+            background: #ffffff !important;
+            line-height: 1.55 !important;
+            font-size: 14px !important;
+            padding: 12px 14px !important;
+        }
+        .note-editor .note-editing-area .note-editable p { margin: 0 0 6px 0 !important; }
+        .note-editor .note-editing-area .note-editable ul { list-style: disc !important; padding-left: 24px !important; margin: 6px 0 !important; }
+        .note-editor .note-editing-area .note-editable ul ul { list-style: circle !important; }
+        .note-editor .note-editing-area .note-editable ol { list-style: decimal !important; padding-left: 24px !important; margin: 6px 0 !important; }
+        .note-editor .note-editing-area .note-editable ol ol { list-style: lower-alpha !important; }
+        .note-editor .note-editing-area .note-editable li { display: list-item !important; margin-bottom: 3px !important; }
+        .note-editor .note-editing-area .note-editable h1 { font-size: 1.8em !important; font-weight: 700 !important; margin: 8px 0 4px !important; }
+        .note-editor .note-editing-area .note-editable h2 { font-size: 1.5em !important; font-weight: 700 !important; margin: 8px 0 4px !important; }
+        .note-editor .note-editing-area .note-editable h3 { font-size: 1.25em !important; font-weight: 700 !important; margin: 6px 0 4px !important; }
+        .note-editor .note-editing-area .note-editable h4 { font-size: 1.1em !important; font-weight: 700 !important; margin: 6px 0 4px !important; }
+        .note-editor .note-editing-area .note-editable blockquote { border-left: 3px solid #94a3b8 !important; padding-left: 12px !important; color: #475569 !important; margin: 6px 0 !important; }
+        .note-editor .note-editing-area .note-editable a { color: #2563eb !important; text-decoration: underline !important; }
+        .note-editor .note-editing-area .note-editable table { width: 100% !important; border-collapse: collapse !important; margin: 8px 0 !important; }
+        .note-editor .note-editing-area .note-editable table td,
+        .note-editor .note-editing-area .note-editable table th { border: 1px solid #cbd5e1 !important; padding: 6px 10px !important; }
+        .dark-theme .note-editor .note-editing-area .note-editable { background: #0f172a !important; color: #f1f5f9 !important; }
+    </style>
     @stack('css')
 </head>
 
