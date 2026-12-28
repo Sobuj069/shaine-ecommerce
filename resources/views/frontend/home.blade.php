@@ -190,10 +190,16 @@
         </div>
     </div>
 
-    <!-- Mobile Only: 2-Row Horizontal Scrollable Circular Category Grid (m.shein.com style) -->
+    <!-- Mobile Only: Smart Circular Category Row (<=8 items: side-by-side single row; >8 items: m.shein.com 2-row scrollable grid) -->
     @if($displayItems->isNotEmpty())
+    @php
+        $mCatCount = $displayItems->count();
+        $mTrackClass = $mCatCount <= 8
+            ? ('m-cat-single-row' . ($mCatCount <= 4 ? ' is-centered' : ''))
+            : 'm-cat-grid-track';
+    @endphp
     <div class="m-cat-grid-scroll">
-        <div class="m-cat-grid-track">
+        <div class="{{ $mTrackClass }}">
             @foreach($displayItems as $cItem)
                 @php
                     $targetUrl = ($cItem instanceof \App\Models\SubCategory)
@@ -715,6 +721,21 @@
             background: #ffffff;
         }
         .m-cat-grid-scroll::-webkit-scrollbar { display: none; }
+        .m-cat-single-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-start;
+            gap: 14px;
+            padding: 2px 4px;
+        }
+        .m-cat-single-row.is-centered {
+            justify-content: center;
+            gap: 20px;
+        }
+        .m-cat-single-row .m-cat-grid-item {
+            flex: 0 0 78px;
+            width: 78px;
+        }
         .m-cat-grid-track {
             display: grid;
             grid-auto-flow: column;
