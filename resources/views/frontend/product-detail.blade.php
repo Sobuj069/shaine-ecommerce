@@ -717,6 +717,42 @@
             if (e.key === 'ArrowLeft') stepLightbox(-1);
         }
     });
+
+    // GTM dataLayer & Meta Pixel: ViewContent / view_item
+    document.addEventListener('DOMContentLoaded', function() {
+        try {
+            const _p = baseProductData || {};
+            const _val = parseFloat(_p.price) || 0;
+            const _id = String(_p.id || '');
+            const _name = String(_p.name || '');
+            window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push({ ecommerce: null });
+            window.dataLayer.push({
+                event: 'view_item',
+                ecommerce: {
+                    currency: 'BDT',
+                    value: _val,
+                    items: [{
+                        item_id: _id,
+                        item_name: _name,
+                        item_brand: _p.brand || '',
+                        item_category: _p.category_name || _p.category || '',
+                        price: _val,
+                        quantity: 1
+                    }]
+                }
+            });
+            if (typeof fbq === 'function') {
+                fbq('track', 'ViewContent', {
+                    content_ids: [_id],
+                    content_name: _name,
+                    content_type: 'product',
+                    value: _val,
+                    currency: 'BDT'
+                });
+            }
+        } catch (_e) {}
+    });
 </script>
 <style>
     .pd-container { padding-top: 20px; padding-bottom: 80px; }

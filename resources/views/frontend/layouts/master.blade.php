@@ -972,9 +972,66 @@
             .mobile-tab-item { flex: 1; }
         }
     </style>
+    @php
+        $gtmId = trim((string) (get_setting('gtm_id') ?: 'GTM-T35W8Q6W'));
+        $ga4Id = trim((string) (get_setting('ga4_measurement_id') ?: 'G-4XC5SLQ213'));
+        $metaPixelId = trim((string) (get_setting('meta_pixel_id') ?: '3340666536324352'));
+    @endphp
+
+    <!-- DataLayer & Google Tag Manager (Server-Side / Stape Ready) -->
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        @if($ga4Id !== '')
+        window.dataLayer.push({
+            event: 'ga4_config_init',
+            measurement_id: @json($ga4Id),
+            currency: 'BDT'
+        });
+        @endif
+    </script>
+    @if($gtmId !== '')
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer',@json($gtmId));</script>
+    @endif
+    <!-- End Google Tag Manager -->
+
+    @if($metaPixelId !== '')
+    <!-- Meta Pixel Code -->
+    <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', @json($metaPixelId));
+    fbq('track', 'PageView');
+    </script>
+    <!-- End Meta Pixel Code -->
+    @endif
+
     @stack('styles')
 </head>
 <body>
+    @if($gtmId !== '')
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ urlencode($gtmId) }}"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    @endif
+    @if($metaPixelId !== '')
+    <!-- Meta Pixel (noscript) -->
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id={{ urlencode($metaPixelId) }}&ev=PageView&noscript=1" alt="" /></noscript>
+    <!-- End Meta Pixel (noscript) -->
+    @endif
 
     <!-- OFFICIAL SHEIN FULL HEADER -->
     @include('frontend.layouts.header')
@@ -1345,6 +1402,37 @@
                 });
             }
             saveSheinCart();
+            // GTM dataLayer & Meta Pixel: AddToCart event
+            try {
+                const _price = parseFloat(item.price) || 0;
+                const _itemId = String(item.id || '');
+                const _itemName = String(item.name || '');
+                window.dataLayer = window.dataLayer || [];
+                window.dataLayer.push({ ecommerce: null });
+                window.dataLayer.push({
+                    event: 'add_to_cart',
+                    ecommerce: {
+                        currency: 'BDT',
+                        value: _price,
+                        items: [{
+                            item_id: _itemId,
+                            item_name: _itemName,
+                            price: _price,
+                            item_variant: [size, color].filter(Boolean).join(' / '),
+                            quantity: 1
+                        }]
+                    }
+                });
+                if (typeof fbq === 'function') {
+                    fbq('track', 'AddToCart', {
+                        content_ids: [_itemId],
+                        content_name: _itemName,
+                        content_type: 'product',
+                        value: _price,
+                        currency: 'BDT'
+                    });
+                }
+            } catch (_e) {}
             showToast(`🛍️ Added "${item.name.substring(0, 24)}..." (${size}${color && color !== 'Standard' ? ', ' + color : ''}) to Bag!`);
             openCartDrawer();
         }

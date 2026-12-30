@@ -121,6 +121,26 @@
                     </div>
                 </div>
 
+                <p class="section-label mt-6">{{ __('GTM, GA4 & Meta Pixel Tracking') }}</p>
+
+                <div class="field-grid grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+                    <div class="field">
+                        <label>{{ __('Google Tag Manager (GTM) ID') }}</label>
+                        <input type="hidden" name="types[]" value="gtm_id">
+                        <input type="text" name="gtm_id" value="{{ get_setting('gtm_id') ?: 'GTM-T35W8Q6W' }}" placeholder="GTM-XXXXXXX">
+                    </div>
+                    <div class="field">
+                        <label>{{ __('GA4 Measurement ID') }}</label>
+                        <input type="hidden" name="types[]" value="ga4_measurement_id">
+                        <input type="text" name="ga4_measurement_id" value="{{ get_setting('ga4_measurement_id') ?: 'G-4XC5SLQ213' }}" placeholder="G-XXXXXXXXXX">
+                    </div>
+                    <div class="field col-span-1 md:col-span-2">
+                        <label>{{ __('Meta (Facebook) Pixel / Dataset ID') }}</label>
+                        <input type="hidden" name="types[]" value="meta_pixel_id">
+                        <input type="text" name="meta_pixel_id" value="{{ get_setting('meta_pixel_id') ?: '3340666536324352' }}" placeholder="e.g. 3340666536324352">
+                    </div>
+                </div>
+
                 <p class="section-label mt-6">{{ __('Special Deals Welcome Popup') }}</p>
 
                 <div class="field-grid grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">

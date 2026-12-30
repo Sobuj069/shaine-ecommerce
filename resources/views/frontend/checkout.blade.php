@@ -518,5 +518,42 @@
         localStorage.removeItem('shein_cart');
         return true;
     }
+
+    // GTM dataLayer & Meta Pixel: InitiateCheckout / begin_checkout
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+            try {
+                if (!checkoutCart || !checkoutCart.length) return;
+                const _total = parseFloat(document.getElementById('inputOrderTotal')?.value || 0) || 0;
+                const _items = checkoutCart.map(function(it) {
+                    return {
+                        item_id: String(it.id || ''),
+                        item_name: String(it.name || ''),
+                        price: parseFloat(it.price) || 0,
+                        quantity: parseInt(it.qty, 10) || 1
+                    };
+                });
+                window.dataLayer = window.dataLayer || [];
+                window.dataLayer.push({ ecommerce: null });
+                window.dataLayer.push({
+                    event: 'begin_checkout',
+                    ecommerce: {
+                        currency: 'BDT',
+                        value: _total,
+                        items: _items
+                    }
+                });
+                if (typeof fbq === 'function') {
+                    fbq('track', 'InitiateCheckout', {
+                        content_ids: _items.map(function(i) { return i.item_id; }),
+                        content_type: 'product',
+                        num_items: _items.reduce(function(s, i) { return s + i.quantity; }, 0),
+                        value: _total,
+                        currency: 'BDT'
+                    });
+                }
+            } catch (_e) {}
+        }, 250);
+    });
 </script>
 @endpush

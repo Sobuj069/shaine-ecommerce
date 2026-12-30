@@ -231,4 +231,52 @@
     }
 </style>
 @endpush
+
+@push('scripts')
+<script>
+    // GTM dataLayer & Meta Pixel: Purchase (with eventID/transaction_id for Stape CAPI deduplication)
+    document.addEventListener('DOMContentLoaded', function() {
+        try {
+            const _orderNo = @json((string) ($order['order_number'] ?? ''));
+            const _total = {{ (float) ($order['total'] ?? 0) }};
+            const _shipping = {{ (float) ($order['shipping_fee'] ?? 0) }};
+            const _rawItems = @json($order['items'] ?? []);
+            const _items = _rawItems.map(function(it) {
+                return {
+                    item_id: String(it.id || ''),
+                    item_name: String(it.name || ''),
+                    price: parseFloat(it.price) || 0,
+                    quantity: parseInt(it.qty, 10) || 1
+                };
+            });
+            if (!_orderNo || sessionStorage.getItem('tracked_purchase_' + _orderNo) === '1') {
+                return;
+            }
+            sessionStorage.setItem('tracked_purchase_' + _orderNo, '1');
+            window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push({ ecommerce: null });
+            window.dataLayer.push({
+                event: 'purchase',
+                event_id: _orderNo,
+                ecommerce: {
+                    transaction_id: _orderNo,
+                    currency: 'BDT',
+                    value: _total,
+                    shipping: _shipping,
+                    items: _items
+                }
+            });
+            if (typeof fbq === 'function') {
+                fbq('track', 'Purchase', {
+                    content_ids: _items.map(function(i) { return i.item_id; }),
+                    content_type: 'product',
+                    num_items: _items.reduce(function(s, i) { return s + i.quantity; }, 0),
+                    value: _total,
+                    currency: 'BDT'
+                }, { eventID: _orderNo });
+            }
+        } catch (_e) {}
+    });
+</script>
+@endpush
 @endsection
