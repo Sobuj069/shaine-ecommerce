@@ -228,26 +228,16 @@
         </div>
     </div>
 
-    <!-- Product Description & Specifications Full Section -->
+    <!-- Product Description Section -->
     <div class="pd-tabs-wrap">
         <div class="pd-tabs-bar">
-            <button type="button" class="detail-info-tab active pd-tab-btn" onclick="switchInfoTab('desc', this)">
+            <div class="detail-info-tab active pd-tab-btn" style="cursor: default;">
                 <i class="fa-regular fa-file-lines" style="margin-right: 6px;"></i> Description
-            </button>
-            <button type="button" class="detail-info-tab pd-tab-btn" onclick="switchInfoTab('specs', this)">
-                <i class="fa-solid fa-list-check" style="margin-right: 6px;"></i> Specifications
-            </button>
+            </div>
         </div>
         <div class="pd-tabs-body">
             <div id="infoPaneDesc" class="product-rich-content">
                 {!! $product['description'] ?: '<p style="color:#888;">No description provided for this product yet.</p>' !!}
-            </div>
-            <div id="infoPaneSpecs" class="product-rich-content" style="display: none;">
-                @if(!empty($product['specifications']))
-                    {!! $product['specifications'] !!}
-                @else
-                    <p style="color: #888; margin: 0;">No specifications added for this product yet.</p>
-                @endif
             </div>
         </div>
     </div>
@@ -727,16 +717,6 @@
             if (e.key === 'ArrowLeft') stepLightbox(-1);
         }
     });
-
-    // Description & Specifications Tabs
-    function switchInfoTab(tab, btn) {
-        document.querySelectorAll('.detail-info-tab').forEach(b => {
-            b.classList.remove('active');
-        });
-        btn.classList.add('active');
-        document.getElementById('infoPaneDesc').style.display = tab === 'desc' ? 'block' : 'none';
-        document.getElementById('infoPaneSpecs').style.display = tab === 'specs' ? 'block' : 'none';
-    }
 </script>
 <style>
     .pd-container { padding-top: 20px; padding-bottom: 80px; }
@@ -1109,7 +1089,7 @@
         .pd-btn-bag { order: 2; flex: 1 1 0%; min-width: 0; height: 44px; font-size: 12px; letter-spacing: 0.4px; padding: 0 10px; gap: 6px; }
         .pd-btn-wish { order: 3; width: 44px; height: 44px; font-size: 16px; }
         .pd-btn-buy { order: 4; flex: 1 1 100%; width: 100%; min-width: 0; height: 46px; font-size: 13px; }
-        .pd-tab-btn { flex: 1 1 50%; padding: 12px 10px; font-size: 12px; letter-spacing: 0.2px; }
+        .pd-tab-btn { padding: 12px 18px; font-size: 12px; letter-spacing: 0.3px; }
         .pd-tabs-body { padding: 16px; font-size: 13px; }
         .pd-reviews-section { margin-top: 28px; padding-top: 22px; }
         .pd-reviews-title { font-size: 17px; }
